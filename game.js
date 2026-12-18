@@ -199,7 +199,7 @@ const ISIZE = {huisje:1.15, hooi:.8, water:.55, fles:.35, voerbak:.5, toilet:.85
 // Foto-achtergronden (Gemini). Alleen bij het goede verblijf; anders de getekende scène.
 // crop en vloer in % van de foto. unit = breedte van een volwassen dier in % van de foto.
 const FOTO = {
-  konijn: {ok:() => S.verblijf==='buiten', bg:'art/bg_konijn.webp', W:1152, H:864, crop:[30,96,20,96], v:{xlB:40,xrB:86,xlF:40,xrF:88,yb:63,yf:79}, unit:13, gaas:[10.5,89.5,46,80.5,'#6b5a45']},
+  konijn: {ok:() => S.verblijf==='buiten', bg:'art/bg_konijn.webp', W:1152, H:864, crop:[30,96,20,96], v:{xlB:46,xrB:82,xlF:46,xrF:83,yb:65,yf:75.5}, unit:13, gaas:[10.5,89.5,46,80.5,'#6b5a45']},
   cavia:  {ok:() => S.verblijf==='groot', bg:'art/bg_cavia.webp', W:1152, H:864, crop:[18,82,36,100], v:{xlB:24,xrB:76,xlF:20,xrF:80,yb:68,yf:88}, unit:14, gaas:[1,99,64,92,'#ffffff']},
   hamster:{ok:() => S.verblijf==='bak' && S.bodem==='dik', bg:'art/bg_hamster.webp', W:1152, H:864, crop:[6,66,14,90], v:{xlB:13,xrB:62,xlF:12,xrF:63,yb:48.5,yf:51.5}, unit:12, hol:[17.5,67]}
 };

@@ -181,7 +181,7 @@ table.shop input{width:80px;padding:4px 6px;border-radius:8px;border:2px solid v
 .scene .fotobg{position:absolute;height:auto;max-width:none;pointer-events:none}
 .scene .ding{font-size:0;transform:translate(-50%,-88%)}
 .scene .ding img{position:static;width:100%;height:auto;display:block}
-.scene .dier img{width:100%;height:auto;display:block;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+.scene .dier img{position:static;width:100%;height:auto;display:block;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
 .scene .gaas{position:absolute;pointer-events:none;z-index:2000;opacity:.28;background:repeating-linear-gradient(90deg,transparent 0 9px,var(--kl) 9px 10px),repeating-linear-gradient(0deg,transparent 0 9px,var(--kl) 9px 10px)}
 .scene.foto .nacht{z-index:2100}.scene.foto .hint{z-index:2200}
 .pv img{width:100%;height:80px;object-fit:contain}
