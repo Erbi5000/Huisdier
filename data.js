@@ -26,6 +26,18 @@ const SOORTEN = {
       zwart:  {naam:'Zwart',      a:'#252220', b:'#3a3532', oog:'#111'}
     }
   },
+  rat: {
+    id:'rat', naam:'rat', Naam:'Rat', mv:'ratten', em:'🐀', paar:true,
+    start:110, volw:400, maxG:550, eenheid:'g', leeftijd:'2 tot 3 jaar', actief:'schemer',
+    kort:'Slim en sociaal. Altijd minstens met z\'n tweeën, in een hoge kooi om te klimmen. Wordt heel tam.',
+    kleuren:{
+      agouti: {naam:'Agouti (wildkleur)', a:'#7a6248', b:'#b8a58c', oog:'#1a1010'},
+      wit:    {naam:'Wit (rode ogen)', a:'#f4f1ea', b:'#ffffff', oog:'#b01a2a'},
+      kap:    {naam:'Zwart-wit (kapje)', a:'#f4f1ea', b:'#2a2624', oog:'#1a1010', kap:true},
+      beige:  {naam:'Champagne', a:'#e2cdb0', b:'#f2e6d4', oog:'#7a1a1a'},
+      zwart:  {naam:'Zwart', a:'#2a2624', b:'#3a3532', oog:'#111'}
+    }
+  },
   hamster: {
     id:'hamster', naam:'hamster', Naam:'Hamster', mv:'hamsters', em:'🐹', paar:false,
     start:60, volw:140, maxG:180, eenheid:'g', leeftijd:'2 tot 3 jaar', actief:'nacht',
@@ -51,6 +63,11 @@ const VERBLIJF = {
     groot: {naam:'Binnenverblijf 200 x 80 cm', em:'🟩', oordeel:'goed', uitleg:'Goed! 1,6 m² is het minimum voor twee cavia\'s. Groter is altijd beter.'},
     buiten:{naam:'Buitenhok in de tuin', em:'🌧️', oordeel:'fout', uitleg:'Nu niet. Buiten mag alleen met minstens 4 cavia\'s, een tochtvrij nachthok en als ze al vanaf de zomer buiten wonen, zodat ze een wintervacht hebben. Het is nu december.'}
   },
+  rat: {
+    kooi:  {naam:'Hamsterkooitje, 60 x 40 cm', em:'🔲', oordeel:'fout', uitleg:'Veel te klein en te laag. Ratten zijn grote, slimme klimmers. Voor twee ratten is minstens 100 x 50 x 70 cm nodig.'},
+    groot: {naam:'Hoge rattenkooi met etages, 100 x 50 x 100 cm', em:'🟩', oordeel:'goed', uitleg:'Goed! Groter dan het minimum van het LICG (100 x 50 x 70 cm voor twee ratten), met plankjes om op te klimmen.'},
+    glas:  {naam:'Glazen aquarium', em:'🐟', oordeel:'fout', uitleg:'Niet doen. In een glazen bak staat de lucht stil. De plas-lucht (ammoniak) blijft hangen en ratten krijgen dan snel last van hun longen.'}
+  },
   hamster: {
     kooi:  {naam:'Tralie-kooitje, 60 x 40 cm', em:'🔲', oordeel:'fout', uitleg:'Te klein en te ondiep. Een goudhamster heeft minstens 100 x 50 cm nodig, met een dikke laag bodem om in te graven.'},
     bak:   {naam:'Glazen bak 100 x 50 cm, hoge rand', em:'🟩', oordeel:'goed', uitleg:'Goed! Groot genoeg, en door de hoge rand kan er een dikke laag bodem in om tunnels te graven.'},
@@ -69,6 +86,11 @@ const BODEM = {
     fleece:{naam:'Fleece-dekens', kleur:'#9fb7d8', oordeel:'goed', uitleg:'Kan goed. Zacht en wasbaar, maar je moet het vaak wassen.'},
     zaagsel:{naam:'Grof, stoffig zaagsel', kleur:'#e8d6a8', oordeel:'fout', uitleg:'Liever niet. Stof is slecht voor de longen en harde splinters beschadigen de blote voetzolen.'}
   },
+  rat: {
+    hennep:{naam:'Hennep, papier of beukensnippers', kleur:'#d8c08a', oordeel:'goed', uitleg:'Goed! Stofvrij. Geef er ook tissues en papier bij om een nest van te maken.'},
+    zaagsel:{naam:'Zaagsel van naaldhout', kleur:'#e8d6a8', oordeel:'fout', uitleg:'Niet geschikt, zegt het LICG. Stof en geurige oliën uit naaldhout zijn slecht voor de gevoelige longen van ratten.'},
+    watten:{naam:'Watten als nestmateriaal', kleur:'#f3f1ec', oordeel:'fout', uitleg:'Niet doen. Draadjes gaan om pootjes zitten. Tissues en papier zijn beter.'}
+  },
   hamster: {
     dik:  {naam:'25 cm hennep- of papierstrooisel', kleur:'#d8c08a', oordeel:'goed', uitleg:'Goed! Minstens 20 cm, zodat je hamster echte tunnels kan graven. Net als in het wild.'},
     dun:  {naam:'Een laagje van 3 cm', kleur:'#e0cc9a', oordeel:'fout', uitleg:'Te dun. Een hamster wil graven. Zonder dikke laag gaat hij aan de tralies knagen van verveling.'},
@@ -81,83 +103,103 @@ const ITEMS = {
   huisje:  {naam:'Houten huisje', em:'🛖', x:14, y:58, per:{
     konijn:['goed','Schuilplek. Liefst een per konijn, met twee uitgangen, zodat ze elkaar kunnen ontwijken.'],
     cavia:['goed','Schuilplek. Cavia\'s zijn prooidieren en willen zich kunnen verstoppen. Een per cavia.'],
-    hamster:['goed','Slaaphuisje. Hier maakt hij zijn nest en zijn voorraad.']}},
+    hamster:['goed','Slaaphuisje. Hier maakt hij zijn nest en zijn voorraad.'],
+    rat:['goed','Slaaphuisjes: minstens één meer dan het aantal ratten, zegt het LICG.']}},
   hooi:    {naam:'Hooiruif', em:'🌾', x:44, y:30, per:{
     konijn:['goed','Het belangrijkste wat er is! Hooi moet altijd vers en onbeperkt zijn. Het slijt de tanden en houdt de darmen in beweging.'],
     cavia:['goed','Het belangrijkste wat er is! Altijd vers hooi, voor de tanden en de darmen.'],
-    hamster:['kan','Een beetje hooi is goed om in te knabbelen en mee te nestelen. Een ruif is niet nodig, een plukje op de bodem kan ook.']}},
+    hamster:['kan','Een beetje hooi is goed om in te knabbelen en mee te nestelen. Een ruif is niet nodig, een plukje op de bodem kan ook.'],
+    rat:['kan','Een beetje hooi om te knabbelen en mee te nestelen. Geen hoofdvoer voor ratten.']}},
   water:   {naam:'Zware waterbak', em:'🥣', x:72, y:72, per:{
     konijn:['goed','Uit een bak drinken ze natuurlijker en meer dan uit een fles. Zwaar, zodat hij niet omvalt.'],
     cavia:['goed','Uit een bak drinken is natuurlijker. Wel vaak verversen, want er komt strooisel in.'],
-    hamster:['goed','Een klein zwaar schaaltje. Elke dag vers water.']}},
+    hamster:['goed','Een klein zwaar schaaltje. Elke dag vers water.'],
+    rat:['kan','Kan, maar ratten schoppen er strooisel in. Een drinkfles blijft schoner.']}},
   fles:    {naam:'Drinkfles', em:'🍼', x:88, y:40, per:{
     konijn:['kan','Kan, maar ze drinken er minder uit. Controleer elke dag of hij niet verstopt zit.'],
     cavia:['kan','Kan, wel elke dag controleren of het tuitje niet lekt of verstopt zit.'],
-    hamster:['kan','Kan. Controleer elke dag of het tuitje werkt.']}},
+    hamster:['kan','Kan. Controleer elke dag of het tuitje werkt.'],
+    rat:['goed','Goed! Maak elke dag ook het tuitje schoon.']}},
   voerbak: {naam:'Stenen voerbak', em:'🍽️', x:58, y:74, per:{
     konijn:['goed','Zwaar, dus hij gaat niet om. Makkelijk schoon te maken.'],
     cavia:['goed','Zwaar, dus hij gaat niet om. Makkelijk schoon te maken.'],
-    hamster:['kan','Mag. Maar een hamster vindt zoeken leuker: strooi zijn korrels ook eens door de bodem.']}},
+    hamster:['kan','Mag. Maar een hamster vindt zoeken leuker: strooi zijn korrels ook eens door de bodem.'],
+    rat:['goed','Zwaar, dus hij gaat niet om. Verstop ook eens wat voer: ratten zoeken graag.']}},
   toilet:  {naam:'Toiletbak', em:'🚽', x:86, y:70, per:{
     konijn:['goed','Konijnen plassen graag op een vaste plek. Minstens een toiletbak per konijn, met hooi erin.'],
-    cavia:['kan','Sommige cavia\'s gebruiken hem, veel niet. Kan geen kwaad.']}},
+    cavia:['kan','Sommige cavia\'s gebruiken hem, veel niet. Kan geen kwaad.'],
+    rat:['kan','Ratten kunnen zindelijk worden. Leuk, maar niet nodig.']}},
   takken:  {naam:'Knaagtakken van wilg', em:'🪵', x:30, y:76, per:{
     konijn:['goed','Goed voor de tanden. Wilg, hazelaar of fruitboom. Tanden groeien hun hele leven door!'],
     cavia:['goed','Goed voor de tanden. Tanden groeien hun hele leven door.'],
-    hamster:['goed','Goed voor de tanden. Ook hamstertanden groeien altijd door.']}},
+    hamster:['goed','Goed voor de tanden. Ook hamstertanden groeien altijd door.'],
+    rat:['goed','Wilg, hazelaar, berk of fruitboom. Goed voor de tanden.']}},
   graaf:   {naam:'Graafbak met aarde', em:'🪣', x:28, y:46, per:{
     konijn:['goed','Konijnen graven van nature holen. Een graafbak geeft ze iets leuks te doen.']}},
   plateau: {naam:'Verhoging om op te zitten', em:'🪜', x:66, y:44, per:{
     konijn:['goed','Konijnen zitten graag op de uitkijk. Een verhoging maakt het verblijf ook groter.'],
-    cavia:['kan','Alleen laag en met een schuine oprit. Cavia\'s springen slecht en kunnen vallen.']}},
+    cavia:['kan','Alleen laag en met een schuine oprit. Cavia\'s springen slecht en kunnen vallen.'],
+    rat:['goed','Zitplankjes en trapjes: ratten klimmen graag en zo gebruiken ze de hele hoogte.']}},
   tunnel:  {naam:'Tunnel van wilgentenen', em:'🌀', x:40, y:64, per:{
     konijn:['goed','Verstoppen en doorheen rennen. Ze mogen er ook aan knagen.'],
     cavia:['goed','Cavia\'s rennen graag door tunnels. Fijne verstopplek.'],
-    hamster:['goed','Hamsters houden van gangen. Hij mag er ook aan knagen.']}},
+    hamster:['goed','Hamsters houden van gangen. Hij mag er ook aan knagen.'],
+    rat:['goed','Ratten rennen er doorheen en knagen eraan. Prima.']}},
   wiel:    {naam:'Groot loopwiel, dicht loopvlak', em:'🎡', x:76, y:44, per:{
-    hamster:['goed','Een hamster rent \'s nachts kilometers. Groot genoeg (hij moet rechtop lopen, niet met een holle rug) en zonder spijlen, anders raken pootjes bekneld.']}},
+    hamster:['goed','Een hamster rent \'s nachts kilometers. Groot genoeg (hij moet rechtop lopen, niet met een holle rug) en zonder spijlen, anders raken pootjes bekneld.'],
+    rat:['kan','Alleen als hij heel groot is (rug recht) en een dicht loopvlak heeft. Veel ratten gebruiken het niet.']}},
   wielklein:{naam:'Klein wieltje met spijlen', em:'⚙️', x:76, y:44, per:{
-    hamster:['fout','Niet doen. In een klein wiel loopt hij met een holle rug, en tussen de spijlen raken pootjes klem.']}},
+    hamster:['fout','Niet doen. In een klein wiel loopt hij met een holle rug, en tussen de spijlen raken pootjes klem.'],
+    rat:['fout','Veel te klein: holle rug en pootjes klem tussen de spijlen.']}},
   zandbad: {naam:'Zandbad', em:'🏖️', x:50, y:58, per:{
     hamster:['goed','Rollen in zand houdt de vacht schoon. Vaak gebruikt hij het ook als toilet. Gebruik chinchillazand, geen stoffig badzand.']}},
   bal:     {naam:'Hamsterbal', em:'🔮', x:60, y:30, per:{
-    hamster:['fout','Liever niet. In zo\'n bal kan hij nergens heen als hij schrikt, en hij botst overal tegenaan. Veel stress.']}},
+    hamster:['fout','Liever niet. In zo\'n bal kan hij nergens heen als hij schrikt, en hij botst overal tegenaan. Veel stress.'],
+    rat:['fout','Geen goed idee: stress en ze kunnen nergens heen.']}},
   steen:   {naam:'Knaagsteen / liksteen', em:'🧂', x:20, y:30, per:{
     konijn:['fout','Niet doen. Het LICG zegt: daar krijgt hij te veel mineralen van. Hooi en takken zijn beter voor de tanden.'],
     cavia:['fout','Niet doen. Daar krijgt hij te veel mineralen van. Hooi en takken zijn beter voor de tanden.'],
-    hamster:['fout','Niet doen. Daar krijgt hij te veel mineralen van.']}},
+    hamster:['fout','Niet doen. Daar krijgt hij te veel mineralen van.'],
+    rat:['fout','Niet doen: te veel mineralen, zegt het LICG.']}},
   wiel2:   {naam:'Loopwiel', em:'🎡', x:76, y:44, per:{
     konijn:['fout','Niet voor konijnen! Hun rug kan daar niet tegen. Ze rennen en springen liever in een ren.'],
     cavia:['fout','Niet voor cavia\'s! Hun rug is niet gemaakt om te buigen. Gevaarlijk.']}},
+  hangmat: {naam:'Hangmat van fleece', em:'🛏️', x:50, y:20, per:{
+    rat:['goed','Ratten liggen graag samen hoog in een hangmat. Was hem elke week.']}},
+  touw:    {naam:'Klimtouw', em:'🪢', x:30, y:20, per:{
+    rat:['goed','Klimmen en balanceren houdt ze fit en slim.']}},
+  doos:    {naam:'Kartonnen doos', em:'📦', x:60, y:60, per:{
+    rat:['goed','Goedkoop en geweldig: ze verstoppen zich erin en knagen hem kapot. Daarna gewoon een nieuwe.']}},
   kerst:   {naam:'Kerstslinger', em:'🎄', x:50, y:14, per:{
     konijn:['fout','Gezellig, maar ze knagen eraan. Plastic en draadjes in de buik zijn gevaarlijk.'],
     cavia:['fout','Gezellig, maar ze knagen eraan. Plastic en draadjes in de buik zijn gevaarlijk.'],
-    hamster:['fout','Gezellig, maar hij knaagt eraan en sleept het mee naar zijn nest.']}}
+    hamster:['fout','Gezellig, maar hij knaagt eraan en sleept het mee naar zijn nest.'],
+    rat:['fout','Gezellig, maar ze knagen eraan en eten de draadjes op.']}}
 };
-const ITEM_VOLGORDE = ['huisje','hooi','water','fles','voerbak','toilet','takken','graaf','plateau','tunnel','wiel','wielklein','zandbad','bal','wiel2','steen','kerst'];
+const ITEM_VOLGORDE = ['huisje','hooi','water','fles','voerbak','toilet','takken','graaf','plateau','tunnel','wiel','wielklein','zandbad','bal','wiel2','steen','hangmat','touw','doos','kerst'];
 
 // Wat je kunt geven. per soort: [oordeel, uitleg]. vitC: hoeveel vitamine C (cavia).
 const ETEN = {
   andijvie:{naam:'Andijvie / romaine', em:'🥬', vitC:1, soort:'groen', per:{
-    konijn:['goed','Bladgroente is prima dagelijks voer.'], cavia:['goed','Prima, en er zit wat vitamine C in.'], hamster:['goed','Een klein blaadje is prima.']}},
+    konijn:['goed','Bladgroente is prima dagelijks voer.'], cavia:['goed','Prima, en er zit wat vitamine C in.'], hamster:['goed','Een klein blaadje is prima.'], rat:['fout','Het LICG zegt: geen sla geven aan ratten. Liever paprika of bloemkool.']}},
   paprika:{naam:'Paprika', em:'🫑', vitC:3, soort:'groen', per:{
-    konijn:['goed','Lekker en gezond.'], cavia:['goed','Top! Paprika zit vol vitamine C.'], hamster:['goed','Een klein stukje, prima.']}},
+    konijn:['goed','Lekker en gezond.'], cavia:['goed','Top! Paprika zit vol vitamine C.'], hamster:['goed','Een klein stukje, prima.'], rat:['goed','Lekker en gezond. Af en toe groente is goed.']}},
   peterselie:{naam:'Peterselie', em:'🌿', vitC:2, soort:'groen', per:{
-    konijn:['goed','Kruiden zijn gezond. Niet te veel tegelijk.'], cavia:['goed','Veel vitamine C! Niet te veel tegelijk.'], hamster:['goed','Een takje is prima.']}},
+    konijn:['goed','Kruiden zijn gezond. Niet te veel tegelijk.'], cavia:['goed','Veel vitamine C! Niet te veel tegelijk.'], hamster:['goed','Een takje is prima.'], rat:['goed','Een takje is prima.']}},
   komkommer:{naam:'Komkommer', em:'🥒', vitC:0, soort:'groen', per:{
-    konijn:['kan','Mag, maar het is vooral water.'], cavia:['kan','Mag, vooral water. Weinig vitamine C.'], hamster:['goed','Een klein stukje is lekker en geeft vocht.']}},
+    konijn:['kan','Mag, maar het is vooral water.'], cavia:['kan','Mag, vooral water. Weinig vitamine C.'], hamster:['goed','Een klein stukje is lekker en geeft vocht.'], rat:['goed','Een stukje, lekker.']}},
   wortel:{naam:'Wortel', em:'🥕', vitC:0, soort:'zoet', per:{
-    konijn:['kan','Verrassing: wortel is zoet, dus snoep! Een klein stukje af en toe. In het echt eten konijnen vooral gras.'], cavia:['kan','Zoet, dus snoep. Af en toe een klein stukje.'], hamster:['kan','Een heel klein stukje af en toe.']}},
+    konijn:['kan','Verrassing: wortel is zoet, dus snoep! Een klein stukje af en toe. In het echt eten konijnen vooral gras.'], cavia:['kan','Zoet, dus snoep. Af en toe een klein stukje.'], hamster:['kan','Een heel klein stukje af en toe.'], rat:['kan','Mag af en toe. Ratten worden snel dik, dus niet te veel extra\'s.']}},
   appel:{naam:'Appel (zonder pitjes)', em:'🍎', vitC:0, soort:'zoet', per:{
-    konijn:['kan','Fruit is snoep. Een klein partje per week.'], cavia:['kan','Fruit is snoep. Heel af en toe.'], hamster:['kan','Een klein stukje per week. Te veel fruit geeft diarree.']}},
+    konijn:['kan','Fruit is snoep. Een klein partje per week.'], cavia:['kan','Fruit is snoep. Heel af en toe.'], hamster:['kan','Een klein stukje per week. Te veel fruit geeft diarree.'], rat:['kan','Fruit af en toe. Ratten worden snel dik.']}},
   ei:{naam:'Stukje gekookt ei', em:'🥚', vitC:0, soort:'eiwit', per:{
-    konijn:['fout','Nee! Konijnen zijn echte planteneters.'], cavia:['fout','Nee! Cavia\'s zijn echte planteneters.'], hamster:['goed','Goed! Hamsters eten ook wat dierlijk eiwit. Een stukje ei of een meelworm, een paar keer per week.']}},
+    konijn:['fout','Nee! Konijnen zijn echte planteneters.'], cavia:['fout','Nee! Cavia\'s zijn echte planteneters.'], hamster:['goed','Goed! Hamsters eten ook wat dierlijk eiwit. Een stukje ei of een meelworm, een paar keer per week.'], rat:['goed','Goed! Af en toe een stukje hardgekookt ei. Jonge ratten hebben extra eiwit nodig.']}},
   brood:{naam:'Brood', em:'🍞', vitC:0, soort:'fout', per:{
-    konijn:['fout','Niet doen. Brood is slecht voor de darmen en maakt dik.'], cavia:['fout','Niet doen. Slecht voor de darmen.'], hamster:['fout','Niet doen. Zout en suiker, en het kan schimmelen in zijn voorraad.']}},
+    konijn:['fout','Niet doen. Brood is slecht voor de darmen en maakt dik.'], cavia:['fout','Niet doen. Slecht voor de darmen.'], hamster:['fout','Niet doen. Zout en suiker, en het kan schimmelen in zijn voorraad.'], rat:['fout','Liever niet: zout, suiker en ze worden er dik van.']}},
   ui:{naam:'Ui', em:'🧅', vitC:0, soort:'gif', per:{
-    konijn:['fout','Giftig! Nooit geven.'], cavia:['fout','Giftig! Nooit geven.'], hamster:['fout','Giftig! Nooit geven.']}},
+    konijn:['fout','Giftig! Nooit geven.'], cavia:['fout','Giftig! Nooit geven.'], hamster:['fout','Giftig! Nooit geven.'], rat:['fout','Giftig! Nooit geven.']}},
   choco:{naam:'Chocola', em:'🍫', vitC:0, soort:'gif', per:{
-    konijn:['fout','Giftig voor dieren!'], cavia:['fout','Giftig voor dieren!'], hamster:['fout','Giftig voor dieren!']}}
+    konijn:['fout','Giftig voor dieren!'], cavia:['fout','Giftig voor dieren!'], hamster:['fout','Giftig voor dieren!'], rat:['fout','Giftig voor dieren!']}}
 };
 
 const WEETJES = {
@@ -165,10 +207,10 @@ const WEETJES = {
   nietsamen:['Konijn + cavia? Nee!','Ze spreken elkaars taal niet, en een konijn kan een cavia per ongeluk hard schoppen. Ieder bij zijn eigen soort.', ['konijn','cavia']],
   alleen:  ['Hamster = solo','Goudhamsters leven in het wild alleen. Twee samen gaan vechten, soms heel erg.', ['hamster']],
   hooi:    ['80% hooi','Hooi is het hoofdvoer. Kauwen op hooi slijt de tanden, die altijd doorgroeien.', ['konijn','cavia']],
-  tanden:  ['Tanden groeien door','De voortanden groeien elke week een paar millimeter. Ze moeten slijten door knagen en kauwen.', ['konijn','cavia','hamster']],
+  tanden:  ['Tanden groeien door','De voortanden groeien elke week een paar millimeter. Ze moeten slijten door knagen en kauwen.', ['konijn','cavia','hamster','rat']],
   vitc:    ['Vitamine C','Cavia\'s kunnen net als mensen zelf geen vitamine C maken. Zonder krijgen ze scheurbuik: stijve pootjes en bloedend tandvlees.', ['cavia']],
   wortel:  ['Wortel is snoep','Bugs Bunny ten spijt: wortel zit vol suiker. Een konijn eet in de natuur vooral gras en kruiden.', ['konijn','cavia']],
-  korrels: ['Een beetje korrels','Korrels zijn een aanvulling, geen hoofdmaaltijd. Te veel en ze eten te weinig hooi. Kies korrels, geen bonte mix: daar pikken ze alleen het lekkerste uit.', ['konijn','cavia','hamster']],
+  korrels: ['Een beetje korrels','Korrels zijn een aanvulling, geen hoofdmaaltijd. Te veel en ze eten te weinig hooi. Kies korrels, geen bonte mix: daar pikken ze alleen het lekkerste uit.', ['konijn','cavia','hamster','rat']],
   nachtdier:['Nachtdier','Een hamster slaapt overdag. Wakker maken is als jou om 3 uur \'s nachts wakker schudden. Kans op een beet!', ['hamster']],
   graven:  ['Gravers','In het wild graaft een hamster gangen tot meer dan een halve meter diep. Daarom 20 cm bodem of meer.', ['hamster']],
   hamsteren:['Hamsteren','Een hamster vult zijn wangzakken en brengt het eten naar een voorraadkamer. Daar kan vers eten gaan schimmelen.', ['hamster']],
@@ -183,43 +225,52 @@ const WEETJES = {
   enten:   ['Vaccineren','Konijnen moeten gevaccineerd worden tegen myxomatose en RHD (VHD 1 en 2). Die ziektes zijn vaak dodelijk.', ['konijn']],
   castratie:['Castreren','Een mannetje en vrouwtje samen? Dan moet het mannetje gecastreerd zijn, anders krijg je heel veel jongen.', ['konijn','cavia']],
   nieteten:['Eet niet = alarm','Een konijn of cavia die niet eet, moet dezelfde dag naar de dierenarts. Hun darmen kunnen dan stilvallen.', ['konijn','cavia']],
-  nagels:  ['Nagels','Nagels groeien ook door. Bij binnendieren slijten ze niet genoeg. Laat ze knippen, of leer het van de dierenarts.', ['konijn','cavia','hamster']],
+  nagels:  ['Nagels','Nagels groeien ook door. Bij binnendieren slijten ze niet genoeg. Laat ze knippen, of leer het van de dierenarts.', ['konijn','cavia','hamster','rat']],
   schoon:  ['Schoonmaken','Elke dag plasplekken en etensresten weg. Elke week het hele verblijf.', ['konijn','cavia']],
   geur:    ['Eigen geur','Maak bij een hamster nooit alles tegelijk schoon. Laat een deel van de oude bodem liggen, dan blijft het naar thuis ruiken.', ['hamster']],
   temp:    ['Niet te warm','Cavia\'s houden van 18 tot 21 graden. Boven de 25 graden kunnen ze een zonnesteek krijgen.', ['cavia']],
   buiten:  ['Buiten wonen','Konijnen kunnen goed tegen kou, als ze een tochtvrij, droog nachthok met veel stro hebben. Tegen hitte kunnen ze slecht: zorg in de zomer voor schaduw.', ['konijn']],
   vriezen: ['Bevroren water','In de winter kan het water in de bak bevriezen. Kijk elke ochtend en avond, en geef dan vers lauw water.', ['konijn']],
   ruimte:  ['Drie sprongen','Een konijn moet languit kunnen liggen, rechtop kunnen staan en minstens drie sprongen achter elkaar kunnen maken.', ['konijn']],
-  leeftijd:['Hoe oud?','Konijn: 8 tot 10 jaar. Cavia: 4 tot 8 jaar. Goudhamster: 2 tot 3 jaar. Dat is een flinke belofte.', ['konijn','cavia','hamster']],
-  wennen:  ['Wennen kost tijd','Een nieuw dier is eerst bang. Ga er rustig bij zitten, praat zacht en laat het zelf naar jou toe komen.', ['konijn','cavia','hamster']],
+  leeftijd:['Hoe oud?','Konijn: 8 tot 10 jaar. Cavia: 4 tot 8 jaar. Goudhamster en rat: 2 tot 3 jaar. Dat is een flinke belofte.', ['konijn','cavia','hamster','rat']],
+  wennen:  ['Wennen kost tijd','Een nieuw dier is eerst bang. Ga er rustig bij zitten, praat zacht en laat het zelf naar jou toe komen.', ['konijn','cavia','hamster','rat']],
+  ratsamen:['Ratten zijn groepsdieren','Een rat alleen verveelt zich en wordt eenzaam. Houd er minstens twee van hetzelfde geslacht.', ['rat']],
+  staartrat:['Nooit aan de staart','Pak een rat nooit bij de staart. Schuif je hand onder de buik en til hem zo op.', ['rat']],
+  seoul:   ['Handen wassen','Ratten kunnen een virus bij zich dragen (het Seoulvirus). Was na het verzorgen altijd je handen.', ['rat']],
+  slim:    ['Superslim','Ratten zijn heel slim. Ze leren hun naam, trucjes en de weg door een doolhof. En ze vinden opgepakt worden leuk, als ze aan je gewend zijn.', ['rat']],
+  niezen:  ['Niezen is niet onschuldig','Een rat die niest of snottert, kan een longontsteking krijgen. Stof, tocht en plaslucht maken het erger.', ['rat']],
+  huisjes: ['Eén huisje extra','Zorg voor minstens één slaaphuisje meer dan je ratten hebt. Dan is er nooit ruzie over een plekje.', ['rat']],
   knaagdier:['Geen knaagdier!','Een konijn is géén knaagdier, maar een haasachtige. Het heeft achter zijn voortanden nog twee extra stifttandjes.', ['konijn']],
-  kosten:  ['Wat kost het?','Niet alleen het dier: hok, hooi, voer, bodem, dierenarts. Een dierenartsbezoek kost al snel 40 tot 60 euro.', ['konijn','cavia','hamster']],
-  groente: ['Langzaam wennen','Nieuwe groente geef je eerst in kleine beetjes. Te veel nieuw tegelijk geeft diarree.', ['konijn','cavia','hamster']],
+  kosten:  ['Wat kost het?','Niet alleen het dier: hok, hooi, voer, bodem, dierenarts. Een dierenartsbezoek kost al snel 40 tot 60 euro.', ['konijn','cavia','hamster','rat']],
+  groente: ['Langzaam wennen','Nieuwe groente geef je eerst in kleine beetjes. Te veel nieuw tegelijk geeft diarree.', ['konijn','cavia','hamster','rat']],
   oogjes:  ['Rondom zicht','Konijnen en cavia\'s hebben ogen opzij van hun kop. Ze zien bijna rondom, maar recht voor hun neus niet goed.', ['konijn','cavia']]
 };
 
 const ZIEKTES = {
   darm:   {naam:'Darmstilstand', soorten:['konijn','cavia'], teken:'Eet niet, zit in elkaar gedoken, weinig of geen keutels.', ernst:40, oorzaak:'Te weinig hooi. Hooi houdt de darmen in beweging.', beh:'Dierenarts: pijnstilling en iets voor de darmen. Altijd hooi!', spoed:true},
-  tanden: {naam:'Te lange tanden', soorten:['konijn','cavia','hamster'], teken:'Kwijlt een beetje en laat eten vallen.', ernst:25, oorzaak:'Te weinig om op te kauwen: hooi en knaagtakken.', beh:'Dierenarts slijpt de tanden bij. Daarna meer hooi en takken.'},
+  tanden: {naam:'Te lange tanden', soorten:['konijn','cavia','hamster','rat'], teken:'Kwijlt een beetje en laat eten vallen.', ernst:25, oorzaak:'Te weinig om op te kauwen: hooi en knaagtakken.', beh:'Dierenarts slijpt de tanden bij. Daarna meer hooi en takken.'},
   scheur: {naam:'Scheurbuik (vitamine C-tekort)', soorten:['cavia'], teken:'Beweegt stijf, ruwe vacht, rood tandvlees.', ernst:30, oorzaak:'Te weinig vitamine C. Paprika, peterselie of caviakorrels met vitamine C.', beh:'Dierenarts geeft vitamine C. Daarna elke dag vitamine C-rijke groente.'},
-  dik:    {naam:'Te dik', soorten:['konijn','cavia','hamster'], teken:'Is zwaar en lui geworden.', ernst:10, oorzaak:'Te veel korrels of snoep (fruit, wortel).', beh:'Minder korrels en snoep, meer hooi en beweging.'},
-  diarree:{naam:'Diarree', soorten:['konijn','cavia','hamster'], teken:'Vieze, natte achterkant.', ernst:35, oorzaak:'Te veel fruit, nieuw eten te snel of iets wat niet mag.', beh:'Dierenarts. Bij een hamster is dit gevaarlijk, wacht niet!', spoed:true},
+  dik:    {naam:'Te dik', soorten:['konijn','cavia','hamster','rat'], teken:'Is zwaar en lui geworden.', ernst:10, oorzaak:'Te veel korrels of snoep (fruit, wortel).', beh:'Minder korrels en snoep, meer hooi en beweging.'},
+  diarree:{naam:'Diarree', soorten:['konijn','cavia','hamster','rat'], teken:'Vieze, natte achterkant.', ernst:35, oorzaak:'Te veel fruit, nieuw eten te snel of iets wat niet mag.', beh:'Dierenarts. Bij een hamster is dit gevaarlijk, wacht niet!', spoed:true},
   voetzool:{naam:'Zere voetzolen', soorten:['konijn','cavia'], teken:'Rode, kale plekjes onder de voeten.', ernst:20, oorzaak:'Vieze, natte of harde bodem.', beh:'Dierenarts: zalf. En: elke dag plasplekken weg, elke week alles schoon.'},
-  eenzaam:{naam:'Eenzaam en gestrest', soorten:['konijn','cavia'], teken:'Zit stil in een hoek en is schrikkerig.', ernst:15, oorzaak:'Een groepsdier dat alleen is, of te weinig ruimte heeft.', beh:'Ruimte, schuilplekken en een maatje van de eigen soort.'},
+  eenzaam:{naam:'Eenzaam en gestrest', soorten:['konijn','cavia','rat'], teken:'Zit stil in een hoek en is schrikkerig.', ernst:15, oorzaak:'Een groepsdier dat alleen is, of te weinig ruimte heeft.', beh:'Ruimte, schuilplekken en een maatje van de eigen soort.'},
   stress: {naam:'Stress', soorten:['hamster'], teken:'Knaagt aan de tralies en rent heen en weer.', ernst:15, oorzaak:'Te weinig ruimte of bodem, geen wiel, of vaak overdag wakker gemaakt.', beh:'Groter verblijf, dikke bodem, goed wiel. Laat hem overdag slapen.'},
-  nagels: {naam:'Te lange nagels', soorten:['konijn','cavia','hamster'], teken:'De nagels krullen en hij loopt raar.', ernst:10, oorzaak:'Nagels slijten binnen niet genoeg.', beh:'Dierenarts knipt de nagels. Kijk er elke maand naar.'},
+  nagels: {naam:'Te lange nagels', soorten:['konijn','cavia','hamster','rat'], teken:'De nagels krullen en hij loopt raar.', ernst:10, oorzaak:'Nagels slijten binnen niet genoeg.', beh:'Dierenarts knipt de nagels. Kijk er elke maand naar.'},
+  luchtweg:{naam:'Luchtweginfectie', soorten:['rat'], teken:'Niest, snottert en ademt reutelend.', ernst:35, oorzaak:'Stof, tocht of plaslucht (ammoniak) in een vies of slecht geventileerd hok.', beh:'Dierenarts: medicijnen. Stofvrije bodem, vaker schoonmaken, geen glazen bak.', spoed:true},
+  gezwel: {naam:'Gezwel (knobbel)', soorten:['rat'], teken:'Er zit een knobbel onder de huid bij de buik.', ernst:25, oorzaak:'Bij ratten, vooral vrouwtjes, komt dit vaak voor. Te dik zijn maakt de kans groter.', beh:'Dierenarts: vaak kan het weggehaald worden. Daarna goed in de gaten houden.'},
+  mijt:   {naam:'Mijten', soorten:['rat','cavia','hamster','konijn'], teken:'Krabt veel, kale plekjes en korstjes.', ernst:15, oorzaak:'Parasieten die zich in een vies hok goed voelen.', beh:'Dierenarts: druppels in de nek. Alles grondig schoonmaken.'},
   myxo:   {naam:'Myxomatose', soorten:['konijn'], teken:'Dikke, ontstoken oogleden.', ernst:60, oorzaak:'Een virus dat muggen overbrengen. Niet gevaccineerd.', beh:'Dierenarts. Echt heel gevaarlijk. Vaccineren voorkomt het.', spoed:true}
 };
 
 const VERSCHILLEN = [
-  ['Samen of alleen?','Altijd minstens met z\'n tweeën','Altijd minstens met z\'n tweeën','Altijd alleen'],
-  ['Wanneer wakker?','Vooral in de schemering','Overdag, met dutjes','\'s Nachts'],
-  ['Hoofdvoer','Hooi, hooi, hooi','Hooi + vitamine C','Hamstervoer + beetje dierlijk eiwit'],
-  ['Ruimte (minimaal)','Hok + ren van 4 m² (binnen of buiten)','1,6 m² voor twee','100 x 50 cm, 20 cm diepe bodem'],
-  ['Wordt hoe oud?','8 tot 10 jaar','4 tot 8 jaar','2 tot 3 jaar'],
-  ['Loopwiel?','Nee, slecht voor de rug','Nee, slecht voor de rug','Ja, groot en dicht'],
-  ['Bijzonder','Binky\'s, stampen, eet eigen keutels','Piept om eten, popcornen','Hamstert eten in wangzakken'],
-  ['Dierenarts','Elk jaar vaccineren','Controle tanden en nagels','Snel bij diarree']
+  ['Samen of alleen?','Altijd minstens met z\'n tweeën','Altijd minstens met z\'n tweeën','Altijd alleen','Altijd minstens met z\'n tweeën'],
+  ['Wanneer wakker?','Vooral in de schemering','Overdag, met dutjes','\'s Nachts','Schemering, soms overdag'],
+  ['Hoofdvoer','Hooi, hooi, hooi','Hooi + vitamine C','Hamstervoer + beetje dierlijk eiwit','Rattenvoer + groente + soms ei'],
+  ['Ruimte (minimaal)','Hok + ren van 4 m² (binnen of buiten)','1,6 m² voor twee','100 x 50 cm, 20 cm diepe bodem','100 x 50 x 70 cm (hoog!)'],
+  ['Wordt hoe oud?','8 tot 10 jaar','4 tot 8 jaar','2 tot 3 jaar','2 tot 3 jaar'],
+  ['Loopwiel?','Nee, slecht voor de rug','Nee, slecht voor de rug','Ja, groot en dicht','Alleen een heel groot, dicht wiel'],
+  ['Bijzonder','Binky\'s, stampen, eet eigen keutels','Piept om eten, popcornen','Hamstert eten in wangzakken','Superslim, leert trucjes'],
+  ['Dierenarts','Elk jaar vaccineren','Controle tanden en nagels','Snel bij diarree','Snel bij niezen of knobbels']
 ];
 
 // "Weet jij het?" [vraag, antwoorden, index goed, uitleg]
@@ -243,5 +294,8 @@ const VRAGEN = [
   ['Wat is popcornen bij een cavia?',['Hij eet popcorn','Blij omhoog springen','Hij is ziek'],1,'Jonge cavia\'s springen soms blij omhoog.'],
   ['Hoe groot moet het verblijf voor twee cavia\'s minstens zijn?',['0,5 m²','1,6 m²','10 m²'],1,'Minstens 1,6 m², bijvoorbeeld 200 x 80 cm.'],
   ['Waarom hamstert een hamster?',['Voor een voorraad in zijn hol','Omdat hij gulzig is','Om indruk te maken'],0,'Hij brengt eten naar zijn voorraadkamer. Check die op schimmel!'],
+  ['Hoe pak je een rat op?',['Bij de staart','Met je hand onder de buik','Aan het nekvel'],1,'Nooit bij de staart! Schuif je hand onder de buik.'],
+  ['Hoeveel slaaphuisjes geef je twee ratten?',['Eén, dan kruipen ze tegen elkaar','Twee','Drie: één meer dan het aantal ratten'],2,'Het LICG zegt: minstens één huisje meer dan het aantal ratten.'],
+  ['Je rat niest steeds. Wat doe je?',['Niks, dat is normaal','Naar de dierenarts en de kooi stofvrij en schoon maken','Hem een sjaal geven'],1,'Niezen kan een luchtweginfectie zijn. Ratten hebben gevoelige longen.'],
   ['Een konijn stampt met zijn achterpoot. Wat betekent dat?',['Hij is blij','Hij waarschuwt voor gevaar','Hij heeft jeuk'],1,'Een waarschuwing aan de rest van de groep.']
 ];

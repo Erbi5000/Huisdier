@@ -47,5 +47,19 @@ function svgDier(soort, k, pose='zit'){
     s += `<path d="M104 49 l9 -2 M104 50 l9 1" stroke="rgba(0,0,0,.3)" stroke-width=".6"/>`;
     s += `<g transform="translate(104 52)">${blad}</g>`;
   }
+  if(soort==='rat'){
+    const kap = k.kap ? k.b : a;
+    s += `<path d="M24 60 C 10 64, 2 74, -14 70" stroke="#e7a9a0" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+    s += `<ellipse cx="40" cy="73" rx="9" ry="3.5" fill="${roze}"/><ellipse cx="84" cy="74" rx="6" ry="3" fill="${roze}"/>`;
+    s += `<ellipse cx="52" cy="56" rx="32" ry="18" fill="${a}" stroke="${lijn}"/>`;
+    if(k.kap) s += `<path d="M30 42 Q52 34 80 44 L80 50 Q52 42 30 48z" fill="${kap}"/>`;
+    s += `<ellipse cx="58" cy="66" rx="22" ry="7" fill="${k.kap?'#fff':b}" opacity=".8"/>`;
+    s += `<path d="M74 44 Q92 38 112 54 Q100 64 80 64 Q70 58 74 44z" fill="${kap}" stroke="${lijn}"/>`;
+    s += `<ellipse cx="82" cy="38" rx="7.5" ry="8" fill="${roze}" stroke="${lijn}"/><ellipse cx="82" cy="38" rx="4.5" ry="5" fill="#f2b9b0"/>`;
+    s += oog(95,48,2.8) + `<circle cx="112" cy="54" r="2" fill="${roze}"/>`;
+    s += `<path d="M108 55 l10 -3 M108 56 l10 2" stroke="rgba(0,0,0,.3)" stroke-width=".6"/>`;
+    s += `<g transform="translate(110 58)">${blad}</g>`;
+    return `<svg viewBox="-16 -8 138 90" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+  }
   return `<svg viewBox="0 -8 122 90" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
 }

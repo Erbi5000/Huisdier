@@ -5,10 +5,12 @@ const rnd = (a,b) => a + Math.random()*(b-a);
 const kans = p => Math.random() < p;
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const SOORT_IDS = ['konijn','cavia','hamster'];
+const SOORT_IDS = ['konijn','cavia','hamster','rat'];
 const keyVan = soort => `huisdier.${soort}.v1`;
 let S = null, D = SOORTEN.konijn;
 const isH = () => S.soort==='hamster';
+const isR = () => S.soort==='rat';
+const korrelDier = () => isH() || isR();
 const heeft = id => !!S.items[id];
 const oordeel = (tabel, id) => tabel[id] && tabel[id].per ? tabel[id].per[S.soort] : null;
 const namen = () => S.dieren.map(d=>esc(d.naam)).join(' en ');
@@ -72,11 +74,12 @@ function stapSoort(vrij, extra){
   const info = {
     konijn:'Groepsdier: je krijgt er twee. Veel ruimte, vooral hooi. Wordt 8 tot 10 jaar.',
     cavia:'Groepsdier: je krijgt er twee. Hooi en elke dag vitamine C. Wordt 4 tot 8 jaar.',
-    hamster:'Goudhamster: leeft alleen. Nachtdier met een diepe graafbak. Wordt 2 tot 3 jaar.'
+    hamster:'Goudhamster: leeft alleen. Nachtdier met een diepe graafbak. Wordt 2 tot 3 jaar.',
+    rat:'Groepsdier: je krijgt er twee. Superslim, klimt graag en wordt heel tam. Wordt 2 tot 3 jaar.'
   };
   let h = `<h2>Welk huisdier kies je?</h2><p>Ze lijken op elkaar, maar ze hebben heel andere verzorging nodig. Lees goed.</p>`;
   if(extra) h += expert('Twee soorten dieren betekent: twee verblijven en twee keer zoveel werk. Een konijn en een cavia mogen nooit samen in één hok.');
-  h += `<div class="big3">${vrij.map(k=>`<button class="choice" data-k="${k}"><div class="pv">${dierFoto(k, Object.keys(SOORTEN[k].kleuren)[0], 'zit')}</div><b>${SOORTEN[k].Naam}</b><span>${info[k]}</span></button>`).join('')}</div>`;
+  h += `<div class="big3" style="grid-template-columns:repeat(${vrij.length>3?2:vrij.length},1fr)">${vrij.map(k=>`<button class="choice" data-k="${k}"><div class="pv">${dierFoto(k, Object.keys(SOORTEN[k].kleuren)[0], 'zit')}</div><b>${SOORTEN[k].Naam}</b><span>${info[k]}</span></button>`).join('')}</div>`;
   h += `<div class="row"><button class="btn ghost" onclick="$('#dlg').hidden=true">Terug</button></div>`;
   dlg(h, {onclick: e => {
     const b = e.target.closest('.choice'); if(!b) return;
@@ -109,7 +112,7 @@ function stapBodem(){
 function stapInrichten(eerste){
   const ids = ITEM_VOLGORDE.filter(id => ITEMS[id].per[S.soort]);
   let h = `<h2>${eerste?'Richt het verblijf in':'Inrichten'}</h2><p>Tik op een ding om het erin te zetten of eruit te halen. Bij elk ding lees je of het een goed idee is.</p><div class="grid3">`;
-  ids.forEach(id => { const it = ITEMS[id]; h += `<button class="item ${heeft(id)?'on':''}" data-i="${id}"><img src="${itemImg(id)}" alt="">${it.naam}</button>`; });
+  ids.forEach(id => { const it = ITEMS[id]; h += `<button class="item ${heeft(id)?'on':''}" data-i="${id}">${itemPic(id)}${it.naam}</button>`; });
   h += `</div><div id="uitleg"></div><div class="row"><button class="btn" id="bKlaar">${eerste?'Klaar, verder':'Klaar'}</button></div>`;
   dlg(h, {onclick: e => {
     if(e.target.id==='bKlaar'){
@@ -136,6 +139,12 @@ const COMBO = {
     mm:{naam:'Twee mannetjes', oordeel:'fout', uitleg:'Gaat zelden goed. Ze gaan vechten om wie de baas is.', sexen:['man','man']},
     een:{naam:'Eén konijn', oordeel:'fout', uitleg:'Een konijn is een groepsdier. Alleen wordt hij eenzaam, hoeveel aandacht jij ook geeft.', sexen:['vrouw']}
   },
+  rat: {
+    vv:{naam:'Twee vrouwtjes', oordeel:'goed', uitleg:'Gaat meestal goed, zeker als ze van jongs af samen zijn.', sexen:['vrouw','vrouw']},
+    mm:{naam:'Twee mannetjes', oordeel:'goed', uitleg:'Kan ook goed, liefst broertjes die samen zijn opgegroeid.', sexen:['man','man']},
+    vm:{naam:'Mannetje + vrouwtje', oordeel:'fout', uitleg:'Niet doen (zonder castratie): dan krijg je heel snel heel veel jongen. Een rat kan elke maand een nest krijgen!', sexen:['vrouw','man']},
+    een:{naam:'Eén rat', oordeel:'fout', uitleg:'Een rat is een groepsdier. Alleen verveelt hij zich en wordt hij eenzaam, hoe vaak je ook met hem speelt.', sexen:['vrouw']}
+  },
   cavia: {
     vv:{naam:'Twee vrouwtjes', oordeel:'goed', uitleg:'Gaat meestal goed, zeker als ze van jongs af samen zijn.', sexen:['vrouw','vrouw']},
     vm:{naam:'Vrouwtje + gecastreerd mannetje', oordeel:'goed', uitleg:'Goed. Het mannetje moet minstens 6 weken voor het samenzetten gecastreerd zijn.', sexen:['vrouw','man']},
@@ -146,11 +155,11 @@ const COMBO = {
 function stapDieren(){
   if(isH()){ S.combo = 'een'; return stapKleur([kans(.5)?'man':'vrouw']); }
   const tab = Object.fromEntries(Object.entries(COMBO[S.soort]).map(([k,v])=>[k,{...v, em: k==='een'?'1️⃣':'2️⃣'}]));
-  keuzeLijst(`Welke ${D.mv} neem je?`, `${D.Naam}${S.soort==='cavia'?'\'s':'en'} zijn groepsdieren. Kies wie er bij je komen wonen.`, tab, k => { S.combo = k; stapKleur(COMBO[S.soort][k].sexen); });
+  keuzeLijst(`Welke ${D.mv} neem je?`, `${D.mv.replace(/^./,c=>c.toUpperCase())} zijn groepsdieren. Kies wie er bij je komen wonen.`, tab, k => { S.combo = k; stapKleur(COMBO[S.soort][k].sexen); });
 }
 function stapKleur(sexen){
   const n = sexen.length;
-  const sexTxt = sx => isH() ? '' : (sx==='man' ? (S.combo==='vm'?'gecastreerd mannetje':'mannetje') : 'vrouwtje');
+  const sexTxt = sx => isH() ? '' : (sx==='man' ? (S.combo==='vm'&&!isR()?'gecastreerd mannetje':'mannetje') : 'vrouwtje');
   let h = `<h2>${n>1?`Je ${D.mv}`:`Je ${D.naam}`}</h2><p>Kies ${n>1?'voor elk dier ':''}een kleur en een naam.</p>`;
   sexen.forEach((sx,i) => {
     h += `<div class="card" style="margin-top:10px"><b>${n>1?`${D.Naam} ${i+1}`:''} ${sexTxt(sx)?`<span class="small">(${sexTxt(sx)})</span>`:''}</b>
@@ -170,8 +179,8 @@ function stapKleur(sexen){
       S.log = [{dag:1, g:gemG()}];
       S.dagIdx = dagIndex(); S.fase = faseNu();
       // startkosten (ongeveer)
-      betaal('Dieren', S.dieren.length * ({konijn:35, cavia:25, hamster:15})[S.soort]);
-      betaal('Verblijf', ({kooi:80, buiten:320, basis:250, kamer:120, groot:200, buiten:220, bak:150, buis:60})[S.verblijf]);
+      betaal('Dieren', S.dieren.length * ({konijn:35, cavia:25, hamster:15, rat:15})[S.soort]);
+      betaal('Verblijf', S.soort==='konijn' && S.verblijf==='buiten' ? 320 : ({kooi:80, glas:90, basis:250, kamer:120, groot:200, buiten:220, bak:150, buis:60})[S.verblijf]);
       betaal('Spullen', Object.keys(S.items).reduce((a,id)=>a+prijsItem(id),0));
       if(S.combo==='vm' && S.soort!=='hamster') betaal('Dierenarts', 0);
       save(); show('sSpel'); posities = null; render(); welkom();
@@ -181,21 +190,22 @@ function stapKleur(sexen){
 function welkom(){
   let h = `<h2>Welkom, ${wie()}! ${D.em}</h2>`;
   h += `<p>${Ze()} ${S.dieren.length>1?'zijn':'is'} nog jong en een beetje bang. Geef ${S.dieren.length>1?'ze':'hem'} de eerste dagen vooral rust.</p>`;
+  if(isR()) h += expert('Ratten eten vooral <b>rattenvoer</b>, met af en toe groente en een stukje ei. Elke dag mogen ze even uit de kooi om te rennen en te ontdekken (🏃).') + leer('seoul');
   if(isH()) h += expert('Een hamster is een <b>nachtdier</b>. Overdag slaapt hij. De verzorging doe je vooral \'s avonds, als hij wakker wordt.');
   else h += expert(`Elke dag: <b>vers hooi</b>, vers water, een handje groente${S.soort==='cavia'?' met vitamine C':''}, een beetje korrels en plasplekken weg. Elke week: alles schoon en wegen.`);
   if(S.soort==='konijn') h += expert('Tip: ga in de eerste week naar de dierenarts om je konijnen te laten <b>vaccineren</b>.');
   if(S.soort==='konijn' && S.verblijf==='buiten') h += expert('Je konijnen wonen buiten. Het is winter: kijk elke dag of het water niet bevroren is, en zorg voor veel stro in het nachthok.') + leer('buiten');
   h += `<p class="small">De echte klok loopt mee: een speeldag duurt een echte dag. Wil je sneller? Gebruik de knop onderaan.</p>`;
-  h += leer(isH() ? 'alleen' : 'samen');
+  h += leer(isH() ? 'alleen' : isR() ? 'ratsamen' : 'samen');
   dlg(h + ok());
 }
 
 // ---------- scène ----------
 let posities = null;
 // Plek van spullen: [x 0..100 over de vloer, diepte 0 (achter) .. 1 (voor)], of [x, y, 'muur'] in de getekende scène.
-const POS = {huisje:[10,.15], hooi:[38,38,'muur'], water:[70,.8], fles:[92,34,'muur'], voerbak:[55,.85], toilet:[88,.4], takken:[26,.9],
+const POS = {hangmat:[50,30,'muur'], touw:[24,22,'muur'], doos:[66,.6], huisje:[10,.15], hooi:[38,38,'muur'], water:[70,.8], fles:[92,34,'muur'], voerbak:[55,.85], toilet:[88,.4], takken:[26,.9],
   graaf:[24,.05], plateau:[62,.05], tunnel:[42,.5], wiel:[82,.0], wielklein:[82,.0], zandbad:[48,.25], bal:[20,.65], steen:[6,.95], wiel2:[82,.0], kerst:[50,10,'muur']};
-const ISIZE = {huisje:1.15, hooi:.8, water:.55, fles:.35, voerbak:.5, toilet:.85, takken:.75, graaf:1, plateau:.95, tunnel:.95, wiel:.95, wielklein:.75, zandbad:.6, bal:.6, steen:.35, wiel2:.95, kerst:.8};
+const ISIZE = {hangmat:.9, touw:.5, doos:.9, huisje:1.15, hooi:.8, water:.55, fles:.35, voerbak:.5, toilet:.85, takken:.75, graaf:1, plateau:.95, tunnel:.95, wiel:.95, wielklein:.75, zandbad:.6, bal:.6, steen:.35, wiel2:.95, kerst:.8};
 // Foto-achtergronden (Gemini). Alleen bij het goede verblijf; anders de getekende scène.
 // crop en vloer in % van de foto. unit = breedte van een volwassen dier in % van de foto.
 const FOTO = {
@@ -215,8 +225,10 @@ function plaats(x, d, f = foto()){
   return {l:(ix-c0)/(c1-c0)*100, t:(iy-c2)/(c3-c2)*100, s:(0.8+0.2*d)};
 }
 function fotoPct(ix, iy, f){ const [c0,c1,c2,c3] = f.crop; return {l:(ix-c0)/(c1-c0)*100, t:(iy-c2)/(c3-c2)*100}; }
-const eenheid = () => { const f = foto(); return f ? f.unit*100/(f.crop[1]-f.crop[0]) : ({konijn:30, cavia:26, hamster:22})[S.soort]; };
-const itemImg = id => 'art/i_' + (id==='huisje' && isH() ? 'hamsterhuis' : id==='wiel2' ? 'wiel' : id) + '.webp';
+const eenheid = () => { const f = foto(); return f ? f.unit*100/(f.crop[1]-f.crop[0]) : ({konijn:30, cavia:26, hamster:22, rat:24})[S.soort]; };
+const ZONDER_FOTO = ['hangmat','touw','doos'];
+const itemImg = id => ZONDER_FOTO.includes(id) ? null : 'art/i_' + (id==='huisje' && isH() ? 'hamsterhuis' : id==='wiel2' ? 'wiel' : id) + '.webp';
+const itemPic = (id, cls='') => { const src = itemImg(id); return src ? `<img src="${src}" alt="" draggable="false">` : `<span class="em itemem">${ITEMS[id].em}</span>`; };
 const VARIANT = {konijn_wild:['lig'], cavia_rood:['eet'], hamster_goud:['slaap','wang']};
 function dierImg(soort, kleur, pose){
   const k = `${soort}_${kleur}`, v = VARIANT[k] || [];
@@ -227,7 +239,8 @@ function dierImg(soort, kleur, pose){
   if(pose==='eet' && v.includes('wang')) return `art/${k}_wang.webp`;
   return `art/${k}.webp`;
 }
-const dierFoto = (soort, kleur, pose, cls='') => `<img class="${cls}" src="${dierImg(soort,kleur,pose)}" alt="" draggable="false">`;
+const FOTO_SOORTEN = ['konijn','cavia','hamster'];
+const dierFoto = (soort, kleur, pose, cls='') => FOTO_SOORTEN.includes(soort) ? `<img class="${cls}" src="${dierImg(soort,kleur,pose)}" alt="" draggable="false">` : svgDier(soort, SOORTEN[soort].kleuren[kleur], pose==='lig'?'zit':pose);
 function plekken(){
   const slaapt = isH() && S.fase==='dag';
   return S.dieren.map((d,i) => {
@@ -293,7 +306,7 @@ function render(){
     const ps = POS[id];
     let q = ps[2] ? (f ? plaats(ps[0], 0, f) : {l:ps[0], t:ps[1], s:1}) : plaats(ps[0], ps[1], f);
     if(ps[2] && f){ q.t -= u*0.35; }
-    laag += `<div class="ding" style="left:${q.l}%;top:${q.t}%;width:${u*ISIZE[id]*q.s}%;z-index:${Math.round(q.t*10)}"><img src="${itemImg(id)}" alt="" draggable="false">${extra}</div>`;
+    laag += `<div class="ding" style="left:${q.l}%;top:${q.t}%;width:${u*ISIZE[id]*q.s}%;z-index:${Math.round(q.t*10)}">${itemPic(id)}${extra}</div>`;
   }
   if(S.t.eten && S.t.eten.length){ const q = plaats(POS.voerbak[0]+6, .95, f); laag += `<div class="ding" style="left:${q.l}%;top:${q.t}%;width:${u*.4}%;z-index:${Math.round(q.t*10)+1}"><img src="art/e_${S.t.eten[S.t.eten.length-1]}.webp" alt=""></div>`; }
   laag += `<div id="dierLaag"></div>`;
@@ -347,6 +360,13 @@ function hint(){
     return heeft('wiel') ? `${n} rent rondjes in het wiel. Tik op ❓ voor een vraag.` : `${n} graaft gangen in de bodem.`;
   }
   if(S.bevroren) return 'Brrr, het water is bevroren! Geef vers water.';
+  if(isR()){
+    if(!S.t.korrels) return `${n} snuffelen bij het voerbakje. Tijd voor rattenvoer!`;
+    if(S.waterDag!==S.dag) return 'Het water is van gisteren. Even verversen (en het tuitje schoonmaken)?';
+    if(S.plas >= 3) return 'Het ruikt een beetje. Even plekjes schoonmaken?';
+    if(!S.t.extra) return `${n} staan op hun achterpootjes bij de deur. Ze willen eruit! (🏃)`;
+    return `${n} klimmen rond en spelen. Tik op een rat of op ❓.`;
+  }
   if(S.hooi < 30) return 'Het hooi is bijna op! Hooi is het allerbelangrijkste.';
   if(S.waterDag!==S.dag) return 'Het water is van gisteren. Even verversen?';
   if(S.plas >= 3) return 'Er zijn natte plasplekken. Even schoonmaken?';
@@ -374,15 +394,15 @@ $('#scene').onclick = e => { const d = e.target.closest('.dier'); if(d) aaien(+d
 function actie(a){ ({hooi, eten:groente, korrels, water, schoon:schoonmaken, wennen, extra, kijk:bekijken, inricht:()=>stapInrichten(false), vet:dierenarts})[a](); }
 
 function hooi(){
-  if(!heeft('hooi') && !isH()){ dlg(`<h2>🌾 Hooi</h2>${expert('Je hebt geen hooiruif. Je legt het hooi nu op de bodem: daar plassen ze op en dan eten ze het niet meer. Zet een hooiruif bij Inrichten!','bad')}${ok()}`); S.hooi = Math.max(S.hooi, 60); }
-  else { S.hooi = 100; toast(isH() ? 'Een plukje vers hooi om te knabbelen en mee te nestelen.' : 'De hooiruif is weer helemaal vol. 🌾'); }
-  S.t.hooi = true; S.stats.hooi++; betaal('Hooi', isH()?0.1:0.7);
+  if(!heeft('hooi') && !korrelDier()){ dlg(`<h2>🌾 Hooi</h2>${expert('Je hebt geen hooiruif. Je legt het hooi nu op de bodem: daar plassen ze op en dan eten ze het niet meer. Zet een hooiruif bij Inrichten!','bad')}${ok()}`); S.hooi = Math.max(S.hooi, 60); }
+  else { S.hooi = 100; toast(korrelDier() ? 'Een plukje vers hooi om te knabbelen en mee te nestelen.' : 'De hooiruif is weer helemaal vol. 🌾'); }
+  S.t.hooi = true; S.stats.hooi++; betaal('Hooi', korrelDier()?0.1:0.7);
   save(); render();
-  if(!S.weetjes.hooi && !isH()) dlg(`<h2>🌾 Hooi</h2>${leer('hooi')}${ok()}`);
+  if(!S.weetjes.hooi && !korrelDier()) dlg(`<h2>🌾 Hooi</h2>${leer('hooi')}${ok()}`);
 }
 function groente(){
   const ids = Object.keys(ETEN);
-  let h = `<h2>🥬 Wat geef je?</h2><p>Kies iets om te geven. ${isH()?'Een hamster heeft maar een klein stukje nodig.':'Een handje groente per dier per dag is genoeg.'}</p><div class="grid3">`;
+  let h = `<h2>🥬 Wat geef je?</h2><p>Kies iets om te geven. ${isH()?'Een hamster heeft maar een klein stukje nodig.':isR()?'Ratten krijgen af en toe groente of fruit. Ze worden snel dik!':'Een handje groente per dier per dag is genoeg.'}</p><div class="grid3">`;
   ids.forEach(id => h += `<button class="item" data-e="${id}"><img src="art/e_${id}.webp" alt="">${ETEN[id].naam}</button>`);
   h += `</div><div id="uitleg"></div><div class="row"><button class="btn" onclick="sluit()">Klaar</button></div>`;
   dlg(h, {onclick: e => {
@@ -395,24 +415,24 @@ function groente(){
       S.t.eten.push(id); S.stats.eten++; betaal('Groente en snoep', 0.3);
       if(it.soort==='zoet') S.w.snoep++;
       if(v==='fout') S.t.fout = (S.t.fout||0) + (it.soort==='gif'?3:1);
-      if(it.soort==='eiwit' && isH()) S.t.eiwit = true;
+      if(it.soort==='eiwit' && korrelDier()) S.t.eiwit = true;
       if(S.soort==='cavia') S.vitC = clamp(S.vitC + it.vitC*8, 0, 100);
       if(isH() && it.soort!=='eiwit' && v!=='fout') S.t.vers = true;
       b.classList.add('on');
       uit = oordeelHtml([v,t]);
       if(it.soort==='zoet') uit += leer('wortel');
       if(id==='paprika' || id==='peterselie') uit += leer('vitc');
-      if(S.t.eten.length===1 && !isH()) uit += leer(S.soort==='cavia'?'piepen':'oogjes');
+      if(S.t.eten.length===1 && !korrelDier()) uit += leer(S.soort==='cavia'?'piepen':'oogjes');
     }
     $('#uitleg').innerHTML = uit;
     $('#uitleg').scrollIntoView({behavior:'smooth', block:'nearest'});
   }});
 }
 function korrels(){
-  const hoofd = isH();
-  dlg(`<h2>🥣 Korrels</h2><p>${hoofd ? 'Hamstervoer is het hoofdvoer van je hamster.' : 'Korrels zijn een aanvulling op het hooi.'} Hoeveel geef je?</p>
+  const hoofd = korrelDier();
+  dlg(`<h2>🥣 Korrels</h2><p>${hoofd ? (isR() ? 'Rattenvoer is het hoofdvoer van je ratten.' : 'Hamstervoer is het hoofdvoer van je hamster.') : 'Korrels zijn een aanvulling op het hooi.'} Hoeveel geef je?</p>
     <div class="choices">
-      <button class="choice" data-k="lepel"><div class="em">🥄</div><div><b>${hoofd?'Een eetlepel hamstervoer':'Een eetlepel per dier'}</b><span>Afgemeten</span></div></button>
+      <button class="choice" data-k="lepel"><div class="em">🥄</div><div><b>${isH()?'Een eetlepel hamstervoer':isR()?'Een afgemeten schepje rattenvoer':'Een eetlepel per dier'}</b><span>Afgemeten</span></div></button>
       <button class="choice" data-k="vol"><div class="em">🥣</div><div><b>Het bakje helemaal vol</b><span>Dan hebben ze genoeg</span></div></button>
       <button class="choice" data-k="mix"><div class="em">🌈</div><div><b>Kleurige mix met zaadjes en stukjes</b><span>Ziet er lekker uit</span></div></button>
     </div><div id="uitleg"></div>`, {onclick: e => {
@@ -422,7 +442,7 @@ function korrels(){
       document.querySelectorAll('.choice').forEach(c=>c.classList.toggle('sel', c===b));
       let u = '';
       if(k==='lepel') u = oordeelHtml(['goed', hoofd ? 'Precies goed. Strooi het af en toe door de bodem, dan gaat hij zoeken.' : 'Precies goed. Zo blijven ze vooral hooi eten.']);
-      if(k==='vol') u = oordeelHtml(['fout', hoofd ? 'Te veel. Hij hamstert het allemaal weg en eet het snoepjes-deel eerst. Daar word je dik van.' : 'Te veel. Dan eten ze zich vol aan korrels en eten ze te weinig hooi. Slecht voor tanden en darmen, en ze worden dik.']);
+      if(k==='vol') u = oordeelHtml(['fout', isR() ? 'Te veel. Ratten worden heel snel dik, en dikke ratten krijgen vaker gezwellen.' : hoofd ? 'Te veel. Hij hamstert het allemaal weg en eet het snoepjes-deel eerst. Daar word je dik van.' : 'Te veel. Dan eten ze zich vol aan korrels en eten ze te weinig hooi. Slecht voor tanden en darmen, en ze worden dik.']);
       if(k==='mix') u = oordeelHtml(['kan', 'Ze pikken alleen het lekkerste eruit (zaadjes, gekleurde stukjes) en laten de rest liggen. Gewone korrels zijn beter.']);
       $('#uitleg').innerHTML = u + leer('korrels') + ok();
       save();
@@ -471,9 +491,10 @@ function wennen(){
     if(S.t.wennen){ $('#uitleg').innerHTML = expert('Genoeg voor vandaag. Elke dag een beetje werkt beter dan heel lang in één keer.') + ok(); return; }
     S.t.wennen = k;
     if(k==='rustig'){ S.tam = clamp(S.tam + (S.stress>60?3:7), 0, 100); u = expert(S.tam<25 ? `${n} kijken van een afstandje. Eentje snuffelt heel even aan je hand. Een begin!` : S.tam<60 ? `${n} komen naar je toe en pakken het blaadje uit je hand.` : `${n} klimmen bijna op je schoot. Ze vertrouwen je!`, 'good') + leer('wennen'); }
-    if(k==='aaien'){ if(S.tam<25){ S.stress = clamp(S.stress+8,0,100); u = expert(`${n} schrikken en rennen naar ${heeft('huisje')?'het huisje':'een hoek'}. Ze kennen je nog niet goed. Eerst rustig erbij zitten.`,'bad'); } else { S.tam = clamp(S.tam+5,0,100); u = expert(isH() ? 'Hij snuffelt aan je vingers en laat zich heel even aaien.' : `${n} doen hun ogen half dicht. Fijn! ${S.soort==='konijn'?'Konijnen houden van aaien over het voorhoofd.':'Cavia\'s maken soms een zacht pruttelgeluidje als ze het fijn vinden.'}`,'good'); } }
+    if(k==='aaien'){ if(S.tam<25){ S.stress = clamp(S.stress+8,0,100); u = expert(`${n} schrikken en rennen naar ${heeft('huisje')?'het huisje':'een hoek'}. Ze kennen je nog niet goed. Eerst rustig erbij zitten.`,'bad'); } else { S.tam = clamp(S.tam+5,0,100); u = expert(isH() ? 'Hij snuffelt aan je vingers en laat zich heel even aaien.' : isR() ? 'Ze laten zich aaien en likken aan je vingers. Soms knarsen ze zacht met hun tanden: dat doen ratten als ze het fijn vinden.' : `${n} doen hun ogen half dicht. Fijn! ${S.soort==='konijn'?'Konijnen houden van aaien over het voorhoofd.':'Cavia\'s maken soms een zacht pruttelgeluidje als ze het fijn vinden.'}`,'good'); } }
     if(k==='optillen'){
-      if(isH()){ if(S.tam<40){ S.stress = clamp(S.stress+15,0,100); u = expert('Au! Hij bijt in je vinger. Hij vond het eng. Laat hem eerst op je hand klimmen voor iets lekkers.','bad'); } else { S.tam = clamp(S.tam+4,0,100); u = expert('Hij klimt zelf op je hand en je schept hem voorzichtig op. Laag boven de grond, zodat hij niet kan vallen.','good'); } }
+      if(isR()){ if(S.tam<30){ S.stress = clamp(S.stress+10,0,100); u = expert('Ze schieten weg. Ze kennen je nog niet goed. Eerst rustig je hand in de kooi met iets lekkers.','bad'); } else { S.tam = clamp(S.tam+8,0,100); u = expert('Je schuift je hand onder de buik en tilt hem op. Hij klimt meteen naar je schouder en snuffelt aan je oor. Ratten vinden dit leuk als ze je kennen!','good'); } u += leer('staartrat'); }
+      else if(isH()){ if(S.tam<40){ S.stress = clamp(S.stress+15,0,100); u = expert('Au! Hij bijt in je vinger. Hij vond het eng. Laat hem eerst op je hand klimmen voor iets lekkers.','bad'); } else { S.tam = clamp(S.tam+4,0,100); u = expert('Hij klimt zelf op je hand en je schept hem voorzichtig op. Laag boven de grond, zodat hij niet kan vallen.','good'); } }
       else { S.stress = clamp(S.stress+(S.tam<50?15:6),0,100); u = expert(S.tam<50 ? 'Ze spartelen en krabben. Prooidieren vinden opgetild worden eng: voor hen voelt het als gepakt worden door een roofvogel.' : 'Ze laten het toe, maar echt genieten doen ze niet. Liever aaien op de grond. Optillen doe je met twee handen, en de kont ondersteunen.','bad') + leer('tillen') + (S.soort==='konijn'?leer('nekvel'):''); }
     }
     document.querySelectorAll('.choice').forEach(c=>c.classList.toggle('sel', c===b));
@@ -495,6 +516,7 @@ function aaien(i){
   const zinnen = {
     konijn:['snuffelt met zijn neus','poetst zijn oren','ligt languit te relaxen','maakt een binky!','stampt een keer: wat was dat voor geluid?'],
     cavia:['knabbelt aan een sprietje hooi','piept: wiek wiek!','maakt een popcornsprongetje!','loopt achter de ander aan in een treintje','ligt half te slapen met open ogen'],
+    rat:['wast zijn snorharen met zijn pootjes','sleept een stukje papier naar het huisje','ligt languit in de hangmat te slapen','komt nieuwsgierig naar je toe','knarst zachtjes met zijn tanden: hij is tevreden'],
     hamster:['propt zijn wangzakken vol','poetst zijn snorharen','graaft een tunnel','staat op zijn achterpootjes te snuffelen','rent naar zijn voorraadkamer']
   }[S.soort];
   const z = zinnen[Math.floor(Math.random()*zinnen.length)];
@@ -514,6 +536,9 @@ function extra(){
     return save();
   }
   S.t.extra = true;
+  if(isR()){ S.stress = clamp(S.stress-14,0,100); S.tam = clamp(S.tam+3,0,100);
+    dlg(`<h2>🏃 Loslopen</h2><p>${wie()} mogen een uurtje vrij rondlopen op je kamer.</p>${expert('Ze klimmen over je benen, verstoppen zich onder je trui en onderzoeken alles. Ratten hebben dit elke dag nodig.','good')}${expert('Let op: kabels weg, geen giftige planten, en houd ze in het oog. Ze knagen overal aan!')}${leer('slim')}${ok()}`);
+    save(); return render(); }
   const krap = S.verblijf==='kooi';
   S.stress = clamp(S.stress - (krap?18:10), 0, 100);
   dlg(`<h2>🏃 Loslopen</h2><p>${wie()} mogen een paar uur rennen in ${S.verblijf==='kamer'?'de hele kamer':S.verblijf==='buiten'?'de tuin, onder toezicht':'een grote ren'}.</p>${expert(krap ? 'Goed dat je dit doet: in die kleine kooi kunnen ze niet rennen. Eigenlijk moeten ze elke dag uren loslopen.' : S.soort==='konijn' ? 'Ze rennen rondjes en maken sprongen. Konijnen moeten minstens drie sprongen achter elkaar kunnen maken.' : 'Ze rennen achter elkaar aan door de ren. Let op: cavia\'s schrikken van harde geluiden.','good')}${leer(S.soort==='konijn'?'ruimte':'oogjes')}${S.soort==='konijn'?expert('Let op snoeren en kabels: konijnen knagen overal doorheen!'):''}${ok()}`);
@@ -616,7 +641,7 @@ setInterval(tick, 30000);
 document.addEventListener('visibilitychange', () => { if(!document.hidden) tick(); });
 
 function nacht(){
-  const v = [], n = wie(), t = S.t, dier = !isH();
+  const v = [], n = wie(), t = S.t, dier = !korrelDier(), groep = !isH();
   // eten
   const hooiNodig = dier ? 55 : 8;
   const korrelsTeVeel = t.korrels==='vol';
@@ -630,9 +655,10 @@ function nacht(){
     S.tand += heeft('takken') ? -0.5 : 0.4;
   }
   S.tand = clamp(S.tand, 0, 20);
-  let voeding = dier ? (gegeten/hooiNodig)*70 + (t.korrels?15:0) + (t.eten&&t.eten.length?15:0) : (t.korrels?70:0) + (t.eten&&t.eten.length?15:0) + (t.eiwit?15:0);
+  let voeding = dier ? (gegeten/hooiNodig)*70 + (t.korrels?15:0) + (t.eten&&t.eten.length?15:0) : (t.korrels?70:0) + (t.eten&&t.eten.length?15:0) + (t.eiwit?15:0) + (isR()&&!t.korrels&&S.verzadigd>40?10:0);
   if(dier && S.hooi===0 && gegeten < 10) voeding = Math.min(voeding, 25);
   S.verzadigd = clamp(S.verzadigd*0.3 + voeding*0.7, 0, 100);
+  if(isR() && !t.korrels) v.push(`Het voerbakje was leeg. ${n} hebben honger.`);
   if(isH() && !t.korrels) v.push(`Het voerbakje was leeg. ${n} heeft van zijn voorraad gegeten.`);
   if(korrelsTeVeel || S.w.snoep > 2) S.dikScore++; else S.dikScore = Math.max(0, S.dikScore-0.5);
   if(t.korrels==='mix') S.dikScore += 0.5;
@@ -647,13 +673,13 @@ function nacht(){
   else S.dorst = 0;
   if(!heeft('water') && !heeft('fles')) S.dorst = (S.dorst||0)+1;
   // schoon
-  S.plas = Math.min(10, S.plas + (dier ? S.dieren.length : 0.5) + (dier && !heeft('toilet') && S.soort==='konijn' ? 1 : 0));
+  S.plas = Math.min(10, S.plas + (groep ? S.dieren.length*(isR()?0.6:1) : 0.5) + (dier && !heeft('toilet') && S.soort==='konijn' ? 1 : 0));
   S.schoon = clamp(100 - S.plas*7 - Math.max(0, S.dag - S.grootSchoon - 6)*8, 0, 100);
   S.viesN = S.schoon < 40 ? S.viesN+1 : 0;
   // stress
   let st = -6;
   const vb = VERBLIJF[S.soort][S.verblijf], bd = BODEM[S.soort][S.bodem];
-  if(vb.oordeel==='fout') st += dier && t.extra ? 4 : 12;
+  if(vb.oordeel==='fout') st += groep && t.extra ? 4 : 12;
   if(bd.oordeel==='fout') st += 6;
   if(!heeft('huisje') && !heeft('tunnel')) st += 10;
   if(isH() && !heeft('wiel')) st += 6;
@@ -661,7 +687,9 @@ function nacht(){
   if(S.dorst >= 2) st += 8;
   if(S.combo==='een') st += 10;
   if(S.combo==='mm' && S.soort==='konijn'){ st += 8; if(kans(.25)) v.push(`${n} hebben gevochten! Er liggen plukjes haar in het hok.`); }
-  if(dier && !t.extra && S.verblijf==='kooi') st += 6;
+  if(groep && !t.extra && (S.verblijf==='kooi' || isR())) st += isR() ? 4 : 6;
+  if(isR() && !heeft('plateau') && !heeft('hangmat') && !heeft('touw')) st += 5;
+  if(isR() && S.dieren.length>1 && (heeft('huisje')?1:0)+(heeft('doos')?1:0)+(heeft('hangmat')?1:0) < 2) st += 3;
   if(t.wennen==='rustig' || t.wennen==='aaien') st -= 3;
   S.stress = clamp(S.stress + st, 0, 100);
   S.nagels++;
@@ -674,8 +702,12 @@ function nacht(){
   if(S.dikScore >= 7) nieuw('dik');
   if((t.fout||0) >= 3 || (S.w.snoep > 4 && kans(.4)) || (isH() && S.voorraad >= 4 && kans(.4))) nieuw('diarree');
   if(heeft('kerst') && kans(.08)) { v.push(`${n} ${S.dieren.length>1?'hebben':'heeft'} aan de kerstslinger geknaagd!`); nieuw('diarree'); }
-  if(dier && (S.viesN >= 3 || (S.bodem==='zaagsel' && S.soort==='cavia' && kans(.06)))) nieuw('voetzool');
-  if(dier && S.stress >= 75) nieuw('eenzaam');
+  if(groep && (S.viesN >= 3 || (S.bodem==='zaagsel' && S.soort==='cavia' && kans(.06)))) nieuw('voetzool');
+  if(groep && S.stress >= 75) nieuw('eenzaam');
+  if(isR() && ((S.bodem!=='hennep' || S.verblijf==='glas') && kans(.12) || (S.schoon < 40 && kans(.15)))) nieuw('luchtweg');
+  if(isR() && S.dag > 30 && S.dieren.some(d=>d.sex==='vrouw') && kans(.01 + (S.dikScore>4?.02:0))) nieuw('gezwel');
+  if(S.viesN >= 4 && kans(.15)) nieuw('mijt');
+  if(isR() && S.combo==='vm' && !S.nestGemeld && S.dag > 21){ S.nestGemeld = true; v.push(`😱 Er liggen ineens 12 roze baby\'tjes in het huisje! Een mannetje en vrouwtje samen geeft heel snel jongen. In het echt moet je nu snel hulp zoeken bij een opvang of dierenarts.`); }
   if(isH() && S.stress >= 75) nieuw('stress');
   if(S.nagels >= 35) nieuw('nagels');
   if(S.soort==='konijn' && !S.gevaccineerd && S.dag > 12 && kans(.025)) nieuw('myxo');
@@ -683,7 +715,8 @@ function nacht(){
   const opgelost = {
     darm: () => S.hooiTekort===0 && S.bodem!=='katten', tanden: () => S.tand < 6, scheur: () => S.vitC >= 45, dik: () => S.dikScore <= 2,
     diarree: () => !(t.fout) && S.w.snoep <= 2 && S.voorraad < 3, voetzool: () => S.schoon >= 65, eenzaam: () => S.stress < 45,
-    stress: () => S.stress < 45, nagels: () => S.nagels < 5, myxo: () => true
+    stress: () => S.stress < 45, nagels: () => S.nagels < 5, myxo: () => true,
+    luchtweg: () => S.schoon >= 60 && S.bodem==='hennep' && S.verblijf!=='glas', gezwel: () => true, mijt: () => S.schoon >= 70
   };
   const zelf = ['dik','eenzaam','stress'];
   for(const k of Object.keys(S.ziek)){
@@ -711,7 +744,7 @@ function ochtendMelding(verslag, dagen){
   if(dagen > 1){
     h += expert(`Je bent <b>${dagen-1} ${dagen-1===1?'dag':'dagen'}</b> niet geweest. Niemand heeft hooi, water of eten gegeven of schoongemaakt. Een echt dier wacht niet: kijk goed hoe het met ${S.dieren.length>1?'ze':'hem'} gaat!`, 'bad');
     const w = [];
-    if(S.hooi < 20 && !isH()) w.push('Het hooi is op.');
+    if(S.hooi < 20 && !korrelDier()) w.push('Het hooi is op.');
     if(S.verzadigd < 50) w.push(`${Ze()} ${S.dieren.length>1?'hebben':'heeft'} honger.`);
     if(S.schoon < 50) w.push('Het verblijf stinkt.');
     if(w.length) h += `<div class="card" style="margin-top:8px">${w.join(' ')}</div>`;
@@ -753,7 +786,7 @@ function boek(tab='weetjes'){
   }
   if(tab==='verschil'){
     h += `<div class="cards" style="grid-template-columns:1fr">`;
-    VERSCHILLEN.forEach(r => h += `<div class="card"><b>${r[0]}</b>🐇 <b style="display:inline">Konijn:</b> ${r[1]}<br>🐹 <b style="display:inline">Cavia:</b> ${r[2]}<br>🐭 <b style="display:inline">Hamster:</b> ${r[3]}</div>`);
+    VERSCHILLEN.forEach(r => h += `<div class="card"><b>${r[0]}</b>🐇 <b style="display:inline">Konijn:</b> ${r[1]}<br>🐹 <b style="display:inline">Cavia:</b> ${r[2]}<br>🐭 <b style="display:inline">Hamster:</b> ${r[3]}<br>🐀 <b style="display:inline">Rat:</b> ${r[4]}</div>`);
     h += `</div><p class="small">Bron: LICG-huisdierenbijsluiters.</p>`;
   }
   if(tab==='groei') h += groeiSvg();
