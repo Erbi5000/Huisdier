@@ -211,7 +211,8 @@ const ISIZE = {hangmat:.9, touw:.5, doos:.9, huisje:1.15, hooi:.8, water:.55, fl
 const FOTO = {
   konijn: {ok:() => S.verblijf==='buiten', bg:'art/bg_konijn.webp', W:1152, H:864, crop:[30,96,20,96], v:{xlB:46,xrB:82,xlF:46,xrF:83,yb:65,yf:75.5}, unit:13, gaas:[10.5,89.5,46,80.5,'#6b5a45']},
   cavia:  {ok:() => S.verblijf==='groot', bg:'art/bg_cavia.webp', W:1152, H:864, crop:[18,82,36,100], v:{xlB:24,xrB:76,xlF:20,xrF:80,yb:68,yf:88}, unit:14, gaas:[1,99,64,92,'#ffffff']},
-  hamster:{ok:() => S.verblijf==='bak' && S.bodem==='dik', bg:'art/bg_hamster.webp', W:1152, H:864, crop:[6,66,14,90], v:{xlB:13,xrB:62,xlF:12,xrF:63,yb:48.5,yf:51.5}, unit:12, hol:[17.5,67]}
+  hamster:{ok:() => S.verblijf==='bak' && S.bodem==='dik', bg:'art/bg_hamster.webp', W:1152, H:864, crop:[6,66,14,90], v:{xlB:13,xrB:62,xlF:12,xrF:63,yb:48.5,yf:51.5}, unit:12, hol:[17.5,67]},
+  rat:    {ok:() => S.verblijf==='groot', bg:'art/bg_rat.webp', W:1448, H:1086, crop:[17,88,8,88], v:{xlB:28,xrB:74,xlF:26,xrF:78,yb:64.5,yf:70}, unit:19}
 };
 const foto = () => { const f = FOTO[S.soort]; return f && f.ok() ? f : null; };
 function bodemH(){ return isH() ? ({dik:44, dun:12, watten:28})[S.bodem] : 34; }
@@ -226,10 +227,10 @@ function plaats(x, d, f = foto()){
 }
 function fotoPct(ix, iy, f){ const [c0,c1,c2,c3] = f.crop; return {l:(ix-c0)/(c1-c0)*100, t:(iy-c2)/(c3-c2)*100}; }
 const eenheid = () => { const f = foto(); return f ? f.unit*100/(f.crop[1]-f.crop[0]) : ({konijn:30, cavia:26, hamster:22, rat:24})[S.soort]; };
-const ZONDER_FOTO = ['hangmat','touw','doos'];
+const ZONDER_FOTO = [];
 const itemImg = id => ZONDER_FOTO.includes(id) ? null : 'art/i_' + (id==='huisje' && isH() ? 'hamsterhuis' : id==='wiel2' ? 'wiel' : id) + '.webp';
 const itemPic = (id, cls='') => { const src = itemImg(id); return src ? `<img src="${src}" alt="" draggable="false">` : `<span class="em itemem">${ITEMS[id].em}</span>`; };
-const VARIANT = {konijn_wild:['lig'], cavia_rood:['eet'], hamster_goud:['slaap','wang']};
+const VARIANT = {konijn_wild:['lig'], cavia_rood:['eet'], hamster_goud:['slaap','wang'], rat_agouti:['eet']};
 function dierImg(soort, kleur, pose){
   const k = `${soort}_${kleur}`, v = VARIANT[k] || [];
   if(pose==='slaap' && v.includes('slaap')) return `art/${k}_slaap.webp`;
@@ -239,7 +240,7 @@ function dierImg(soort, kleur, pose){
   if(pose==='eet' && v.includes('wang')) return `art/${k}_wang.webp`;
   return `art/${k}.webp`;
 }
-const FOTO_SOORTEN = ['konijn','cavia','hamster'];
+const FOTO_SOORTEN = ['konijn','cavia','hamster','rat'];
 const dierFoto = (soort, kleur, pose, cls='') => FOTO_SOORTEN.includes(soort) ? `<img class="${cls}" src="${dierImg(soort,kleur,pose)}" alt="" draggable="false">` : svgDier(soort, SOORTEN[soort].kleuren[kleur], pose==='lig'?'zit':pose);
 function plekken(){
   const slaapt = isH() && S.fase==='dag';

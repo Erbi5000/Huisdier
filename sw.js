@@ -1,9 +1,19 @@
 // Bij elke update CACHE ophogen.
-const CACHE = 'huisdier-v5';
+const CACHE = 'huisdier-v6';
 const FILES = ['./','index.html','style.css','data.js','dieren.js','game.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
   'art/bg_cavia.webp',
   'art/bg_hamster.webp',
   'art/bg_konijn.webp',
+  'art/bg_rat.webp',
+  'art/i_hangmat.webp',
+  'art/i_touw.webp',
+  'art/i_doos.webp',
+  'art/rat_agouti.webp',
+  'art/rat_agouti_eet.webp',
+  'art/rat_wit.webp',
+  'art/rat_kap.webp',
+  'art/rat_beige.webp',
+  'art/rat_zwart.webp',
   'art/bg_vet.webp',
   'art/cavia_agouti.webp',
   'art/cavia_creme.webp',
