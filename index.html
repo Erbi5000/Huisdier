@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mijn Huisdier</title>
+<meta name="claude:search" content="Verzorgspel voor Milou: kies een konijn, cavia of goudhamster, richt het verblijf in en zorg er elke dag voor, net als echt. Hooi, groente, vitamine C, schoonmaken, wennen, ziektes herkennen, dierenarts en kosten. Feiten van het LICG.">
+<link rel="preload" as="image" href="art/konijn_wild.webp">
+<meta name="theme-color" content="#3b2a3f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="sStart" class="screen on">
+  <div class="startwrap">
+    <div class="starthero" id="hero"></div>
+    <h1>Mijn Huisdier</h1>
+    <p class="sub">Konijn, cavia of hamster? Richt een verblijf in en zorg er elke dag voor. Net als echt.</p>
+    <div class="col">
+      <div class="col" id="gLijst"></div>
+      <button class="btn big alt" id="bNieuw">Kies je huisdier</button>
+    </div>
+    <button class="fsbtn" data-fs>⛶ Volledig scherm</button>
+  </div>
+</section>
+<section id="sSpel" class="screen">
+  <header class="top">
+    <div class="chip" id="cNaam"></div>
+    <div class="chip" id="cDag"></div>
+    <div class="sp"></div>
+    <button class="ib" id="bWissel" title="Ander huisdier" hidden>🔁</button>
+    <button class="ib" id="bVraag" title="Weet jij het?">❓</button>
+    <button class="ib" id="bBoek" title="Expertboek">📖</button>
+    <button class="ib" id="bMenu" title="Menu">☰</button>
+  </header>
+  <div class="scenebox"><div class="scene" id="scene"></div></div>
+  <div class="meters" id="meters"></div>
+  <div class="acts" id="acts"></div>
+  <div class="bottom"><button class="btn wide" id="bVolgende"></button><div class="klok">⏰ De echte klok loopt mee. Kom elke dag even kijken!</div></div>
+</section>
+<div class="dlg" id="dlg" hidden><div class="dlgbox" id="dlgbox"></div></div>
+<div class="toast" id="toast" hidden></div>
+<script src="data.js"></script>
+<script src="dieren.js"></script>
+<script src="game.js"></script>
+<script>
+document.getElementById('hero').innerHTML = ['konijn_wild','cavia_drie','hamster_goud'].map(k=>`<img src="art/${k}.webp" alt="">`).join('');
+if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+</script>
+</body>
+</html>
