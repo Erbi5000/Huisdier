@@ -1,6 +1,6 @@
 // Bij elke update CACHE ophogen.
-const CACHE = 'huisdier-v7';
-const FILES = ['./','index.html','style.css','iconen.js','data.js','dieren.js','beeld.js','game.js','ui.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
+const CACHE = 'huisdier-v8';
+const FILES = ['./','index.html','style.css','iconen.js','data.js','dieren.js','beeld.js','game.js','doe.js','proef.js','ui.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
   'art/bg_cavia.webp',
   'art/bg_hamster.webp',
   'art/bg_hamster_kooi.webp',

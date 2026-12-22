@@ -31,7 +31,7 @@ function nieuweStaat(soort){
     weetjes:{}, stats:{hooi:0, eten:0, schoon:0, weeg:0, vet:0, ziektes:[]}, kosten:{}, sterren:0
   };
 }
-function save(){ try{ localStorage.setItem(keyVan(S.soort), JSON.stringify(S)); localStorage.setItem('huisdier.actief', S.soort); }catch(e){} }
+function save(){ if(typeof proefBij==='function' && S && S.dieren && S.dieren.length) proefBij(); try{ localStorage.setItem(keyVan(S.soort), JSON.stringify(S)); localStorage.setItem('huisdier.actief', S.soort); }catch(e){} }
 function load(soort){ try{ const s = JSON.parse(localStorage.getItem(keyVan(soort))); if(s && s.v===1 && s.dieren && s.dieren.length){ if(s.verblijf==='basis') s.verblijf='buiten'; return s; } }catch(e){} return null; }
 function zetSoort(){ D = SOORTEN[S.soort]; }
 function betaal(post, bedrag){ S.kosten[post] = (S.kosten[post]||0) + bedrag; }
@@ -279,7 +279,8 @@ function render(){
   const hok = isH() ? 'glas' : S.verblijf==='kamer' ? 'kamer' : 'hok';
   sc.classList.toggle('tuin', buiten && !f);
   sc.classList.toggle('foto', !!f);
-  let h = '<div class="vlak" id="vlak">', laag = '';
+  let h = f ? `<img class="waas" src="${f.bg}" alt="">` : '', laag = '';
+  h += '<div class="vlak" id="vlak">';
   if(f){
     const [c0,c1,c2,c3] = f.crop;
     h += `<img class="fotobg" src="${f.bg}" alt="" style="width:${10000/(c1-c0)}%;left:${-c0*100/(c1-c0)}%;top:${-c2*100/(c3-c2)}%">`;
@@ -299,7 +300,7 @@ function render(){
     const ps = POS[id];
     let q = ps[2] ? (f ? plaats(ps[0], 0, f) : {l:ps[0], t:ps[1], s:1}) : plaats(ps[0], ps[1], f);
     if(ps[2] && f){ q.t -= u*0.35; }
-    laag += `<div class="ding" style="left:${q.l}%;top:${q.t}%;width:${u*ISIZE[id]*q.s}%;z-index:${Math.round(q.t*10)}">${itemPic(id)}${extra}</div>`;
+    laag += `<div class="ding" data-i="${id}" style="left:${q.l}%;top:${q.t}%;width:${u*ISIZE[id]*q.s}%;z-index:${Math.round(q.t*10)}">${itemPic(id)}${extra}</div>`;
   }
   if(S.t.eten && S.t.eten.length){ const q = plaats(POS.voerbak[0]+6, .95, f); laag += `<div class="ding" style="left:${q.l}%;top:${q.t}%;width:${u*.4}%;z-index:${Math.round(q.t*10)+1}"><img src="art/e_${S.t.eten[S.t.eten.length-1]}.webp" alt=""></div>`; }
   laag += `<div id="dierLaag"></div>`;
@@ -315,7 +316,7 @@ function render(){
   $('#hint').innerHTML = hint();
   fitScene();
   renderDieren(false);
-  naamkaart(); renderMeters(); renderActs();
+  naamkaart(); renderMeters(); renderActs(); proefKnop(); fotoKijk();
   $('#bVolgende').textContent = S.fase==='dag' ? '🌙 Het wordt avond' : `😴 Naar bed`;
 }
 const ACTS = [
@@ -357,7 +358,7 @@ function fitScene(){
   const f = S && foto();
   // Het verblijf vult het hele vak (zoals een foto met 'cover'); de vloer blijft in beeld.
   const asp = f ? (f.crop[3]-f.crop[2])*f.H / ((f.crop[1]-f.crop[0])*f.W) : clamp(r.height/r.width, .62, .92);
-  let w = Math.max(r.width, r.height/asp), hgt = w*asp;
+  let w = clamp(r.height/asp, r.width, r.width*1.1), hgt = w*asp;  // hooguit 10% van de zijkanten kwijt
   const vy = f ? ((f.v.yb+f.v.yf)/2 - f.crop[2])/(f.crop[3]-f.crop[2]) : .72;  // midden van de vloer
   let top = clamp(r.height*.62 - vy*hgt, r.height - hgt, 0);
   v.style.width = w+'px'; v.style.height = hgt+'px'; v.style.left = (r.width-w)/2+'px'; v.style.top = top+'px';
@@ -369,6 +370,10 @@ $('#scene').onclick = e => { const d = e.target.closest('.dier'); if(d) aaien(+d
 function actie(a){ ({hooi, eten:groente, korrels, water, schoon:schoonmaken, wennen, extra, kijk:bekijken, inricht:()=>stapInrichten(false), vet:dierenarts})[a](); }
 
 function hooi(){
+  if(heeft('hooi') && !korrelDier() && S.hooi < 95) return doeVullen({id:'hooi', tool:'<img src="art/i_hooi.webp" alt="">', klas:'hooi', tekst:'Hou je vinger op de hooiruif tot hij vol is', overloop:false, kleur:'#b9a04a', klaar:ja => { if(ja) hooiKlaar(); }});
+  hooiKlaar();
+}
+function hooiKlaar(){
   if(!heeft('hooi') && !korrelDier()){ dlg(`<h2>🌾 Hooi</h2>${expert('Je hebt geen hooiruif. Je legt het hooi nu op de bodem: daar plassen ze op en dan eten ze het niet meer. Zet een hooiruif bij Inrichten!','bad')}${ok()}`); S.hooi = Math.max(S.hooi, 60); }
   else { S.hooi = 100; toast(korrelDier() ? 'Een plukje vers hooi om te knabbelen en mee te nestelen.' : 'De hooiruif is weer helemaal vol. 🌾'); }
   S.t.hooi = true; S.stats.hooi++; betaal('Hooi', korrelDier()?0.1:0.7);
@@ -424,9 +429,18 @@ function korrels(){
     }});
 }
 function water(){
+  const id = heeft('water') ? 'water' : heeft('fles') ? 'fles' : null;
+  if(id && !S.bevroren && S.waterDag!==S.dag) return doeVullen({id, tool:KAN, klas:'kan', tekst: id==='fles' ? 'Hou je vinger op de drinkfles en laat los bij het groene stuk' : 'Hou je vinger op de waterbak en laat los bij het groene stuk', klaar:(ja, over) => {
+    if(!ja) return;
+    if(over){ S.plas = Math.min(S.plas+2, 8); S.schoon = clamp(S.schoon-8, 0, 100); }
+    waterKlaar(over);
+  }});
+  waterKlaar();
+}
+function waterKlaar(over){
   S.waterDag = S.dag; const wasBevroren = S.bevroren; S.bevroren = false; betaal('Water', 0);
   if(wasBevroren){ dlg(`<h2>💧 Water</h2>${expert('Je hakt het ijs eruit en geeft vers, lauw water. Goed dat je keek!','good')}${leer('vriezen')}${ok()}`); save(); return render(); }
-  toast(heeft('water') ? 'Vers water in de bak. 💧' : heeft('fles') ? 'De fles is gevuld. Tuitje gecheckt!' : 'Vers water.');
+  if(over) toast('Vers water, maar er is wat over de rand gegaan. Dat natte strooisel moet eruit.'); else toast(heeft('water') ? 'Vers water in de bak. 💧' : heeft('fles') ? 'De fles is gevuld. Tuitje gecheckt!' : 'Vers water.');
   if(!heeft('water') && !heeft('fles')) dlg(`<h2>💧 Water</h2>${expert('Je hebt geen waterbak of drinkfles in het verblijf! Zet er een neer bij Inrichten.','bad')}${ok()}`);
   save(); render();
 }
@@ -440,7 +454,16 @@ function schoonmaken(){
   h += `</div><div id="uitleg"></div>`;
   dlg(h, {onclick: e => {
     const b = e.target.closest('.choice'); if(!b) return;
-    const k = b.dataset.k; let u = '';
+    const k = b.dataset.k;
+    const toon = u => { save(); render(); dlg(`<h2>🧹 Schoonmaken</h2>${u}${ok()}`); };
+    if(k==='plas' && (S.plas > 0 || S.schoon < 70) && kanDoen()){ $('#dlg').hidden = true; return doeOpruimen(ja => { if(ja){ schoonEffect(k); toast('Alles opgeruimd! Zo blijft het fris en blijven de pootjes gezond.'); } save(); render(); }); }
+    if((k==='alles' || k==='half') && kanDoen()){ $('#dlg').hidden = true; return doeSchrob({img: heeft('voerbak') ? 'art/i_voerbak.webp' : 'art/i_water.webp', naam: heeft('voerbak') ? 'het voerbakje' : 'de waterbak', vies:.7, klaar:() => toon(schoonEffect(k))}); }
+    document.querySelectorAll('.choice').forEach(c=>c.classList.toggle('sel', c===b));
+    $('#uitleg').innerHTML = schoonEffect(k) + ok(); save();
+  }});
+}
+function schoonEffect(k){
+  let u = '';
     if(k==='plas'){ S.plas = 0; S.t.plas = true; S.schoon = clamp(S.schoon + 15, 0, 100); u = oordeelHtml(['goed','Natte plekjes en oud eten weg. Zo blijft het fris en blijven de pootjes gezond.']); betaal('Strooisel', 0.3); }
     if(k==='voorraad'){ const was = S.voorraad; S.voorraad = 0; u = was>=3 ? expert('Bah! Er lag een stuk beschimmelde komkommer in zijn voorraad. Weggehaald. Goed dat je keek!','bad') : expert('Alleen droge korrels. Prima, die mag hij houden.','good'); u += leer('hamsteren'); }
     if(k==='half'){ S.schoon = 100; S.plas = 0; S.grootSchoon = S.dag; S.voorraad = 0; S.t.plas = true; u = oordeelHtml(['goed','Fris, maar het ruikt nog naar thuis. Zo raakt hij niet gestrest.']) + leer('geur'); betaal('Strooisel', 4); S.stats.schoon++; }
@@ -449,9 +472,7 @@ function schoonmaken(){
       if(isH()){ S.voorraad = 0; S.stress = clamp(S.stress + 25, 0, 100); u = oordeelHtml(['kan','Super schoon, maar zijn hele voorraad en zijn vertrouwde geur zijn weg. Hij is gestrest en gaat alles opnieuw opbouwen.']) + leer('geur'); }
       else u = oordeelHtml(['goed','Alles schoon en nieuw strooisel. Doe dit elke week.']) + leer('schoon');
     }
-    document.querySelectorAll('.choice').forEach(c=>c.classList.toggle('sel', c===b));
-    $('#uitleg').innerHTML = u + ok(); save();
-  }});
+  return u;
 }
 function wennen(){
   if(isH() && S.fase==='dag') return wakker();
@@ -464,6 +485,8 @@ function wennen(){
     const b = e.target.closest('.choice'); if(!b) return;
     const k = b.dataset.k; let u = '';
     if(S.t.wennen){ $('#uitleg').innerHTML = expert('Genoeg voor vandaag. Elke dag een beetje werkt beter dan heel lang in één keer.') + ok(); return; }
+    if(k==='rustig' && kanDoen() && !b.dataset.klaar){ $('#dlg').hidden = true; const lekker = isR()||isH() ? (isH() ? 'e_wortel' : 'e_ei') : S.soort==='cavia' ? 'e_paprika' : 'e_peterselie';
+      return doeUitHand({img:`art/${lekker}.webp`, klaar:ja => { if(!ja) return render(); S.stats.hand = (S.stats.hand||0)+1; wennen(); const c = document.querySelector('#dlgbox .choice[data-k=rustig]'); if(c){ c.dataset.klaar = 1; c.click(); } }}); }
     S.t.wennen = k;
     if(k==='rustig'){ S.tam = clamp(S.tam + (S.stress>60?3:7), 0, 100); u = expert(S.tam<25 ? `${n} kijken van een afstandje. Eentje snuffelt heel even aan je hand. Een begin!` : S.tam<60 ? `${n} komen naar je toe en pakken het blaadje uit je hand.` : `${n} klimmen bijna op je schoot. Ze vertrouwen je!`, 'good') + leer('wennen'); }
     if(k==='aaien'){ if(S.tam<25){ S.stress = clamp(S.stress+8,0,100); u = expert(`${n} schrikken en rennen naar ${heeft('huisje')?'het huisje':'een hoek'}. Ze kennen je nog niet goed. Eerst rustig erbij zitten.`,'bad'); } else { S.tam = clamp(S.tam+5,0,100); u = expert(isH() ? 'Hij snuffelt aan je vingers en laat zich heel even aaien.' : isR() ? 'Ze laten zich aaien en likken aan je vingers. Soms knarsen ze zacht met hun tanden: dat doen ratten als ze het fijn vinden.' : `${n} doen hun ogen half dicht. Fijn! ${S.soort==='konijn'?'Konijnen houden van aaien over het voorhoofd.':'Cavia\'s maken soms een zacht pruttelgeluidje als ze het fijn vinden.'}`,'good'); } }
@@ -506,11 +529,11 @@ function aaien(i){
 function extra(){
   if(isH()){
     if(S.fase==='dag') return wakker();
-    S.t.extra = true; S.stress = clamp(S.stress-10,0,100);
+    S.t.extra = true; S.stats.extra = (S.stats.extra||0)+1; S.stress = clamp(S.stress-10,0,100);
     dlg(`<h2>🔎 Voer verstoppen</h2><p>Je strooit een paar korrels door de bodem en verstopt er een onder een stukje hooi.</p>${expert('Hij gaat meteen op zoek, met zijn neus in de lucht. Zoeken naar eten is voor een hamster het leukste wat er is.','good')}${leer('graven')}${ok()}`);
     return save();
   }
-  S.t.extra = true;
+  S.t.extra = true; S.stats.extra = (S.stats.extra||0)+1;
   if(isR()){ S.stress = clamp(S.stress-14,0,100); S.tam = clamp(S.tam+3,0,100);
     dlg(`<h2>🏃 Loslopen</h2><p>${wie()} mogen een uurtje vrij rondlopen op je kamer.</p>${expert('Ze klimmen over je benen, verstoppen zich onder je trui en onderzoeken alles. Ratten hebben dit elke dag nodig.','good')}${expert('Let op: kabels weg, geen giftige planten, en houd ze in het oog. Ze knagen overal aan!')}${leer('slim')}${ok()}`);
     save(); return render(); }
@@ -749,7 +772,7 @@ function vraag(){
 
 // ---------- boek ----------
 function boek(tab='weetjes'){
-  const tabs = [['weetjes','Weetjes'],['verschil','Verschillen'],['groei','Groei'],['kosten','Kosten'],['ik','Mijn verslag']];
+  const tabs = [['weetjes','Weetjes'],['album','Fotoboek'],['verschil','Verschillen'],['groei','Groei'],['kosten','Kosten'],['ik','Mijn verslag'],['ouders','Voor papa en mama']];
   let h = `<h2>📖 Expertboek</h2><div class="tabs">${tabs.map(([k,n])=>`<button class="${k===tab?'on':''}" data-t="${k}">${n}</button>`).join('')}</div>`;
   if(tab==='weetjes'){
     const ids = Object.keys(WEETJES).filter(id => !WEETJES[id][2] || WEETJES[id][2].includes(S.soort));
@@ -772,6 +795,8 @@ function boek(tab='weetjes'){
     if(S.dag > 3) h += expert(`Na de aanschaf kost het ongeveer <b>€ ${Math.round(perMaand)} per maand</b>, plus de dierenarts.`);
     h += `<p class="small">Bedragen zijn een schatting. Zoek de echte prijzen eens op in een dierenwinkel of webshop.</p>`;
   }
+  if(tab==='album') h += album();
+  if(tab==='ouders') h += ouderProef();
   if(tab==='ik'){
     const ids = Object.keys(WEETJES).filter(id => !WEETJES[id][2] || WEETJES[id][2].includes(S.soort));
     h += `<div class="card" style="font-size:17px"><p>Ik verzorg <b>${wie()}</b> al ${S.dag} dagen.</p>
@@ -803,9 +828,11 @@ function groeiSvg(){
 $('#bMenu').onclick = () => {
   dlg(`<h2>☰ Menu</h2><div class="choices">
     <button class="choice" data-m="start"><div class="em">🏠</div><div><b>Naar het beginscherm</b><span>Andere huisdieren</span></div></button>
+    <button class="choice" data-m="geluid"><div class="em">${geluidAan?'🔊':'🔇'}</div><div><b>Geluid ${geluidAan?'uitzetten':'aanzetten'}</b><span>Geluidjes bij het verzorgen</span></div></button>
     <button class="choice" data-m="opnieuw"><div class="em">🔄</div><div><b>Opnieuw beginnen</b><span>${wie()} gaan naar een opvang</span></div></button>
   </div><div id="uitleg"></div><div class="row"><button class="btn ghost" onclick="sluit()">Terug</button></div>`, {onclick: e => {
     const b = e.target.closest('.choice'); if(!b) return;
+    if(b.dataset.m==='geluid'){ geluidWissel(); return $('#bMenu').click(); }
     if(b.dataset.m==='start'){ save(); $('#dlg').hidden = true; initStart(); show('sStart'); }
     if(b.dataset.m==='opnieuw'){
       $('#uitleg').innerHTML = expert(`Een echt dier ruil je niet zomaar in. ${wie()} ${S.dieren.length>1?'zijn':'is'} aan jou gewend. Als je echt niet meer voor een dier kunt zorgen, zoek je samen met je ouders een goed nieuw thuis of een opvang.`,'bad')

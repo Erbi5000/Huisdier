@@ -118,6 +118,8 @@ function initStart(){
   $('#bTweede').onclick = () => stapSoort(vrij, true);
 }
 
+$('#bProef').onclick = () => proef();
+
 // ---------- begin ----------
 initStart();
 (function(){ const a = localStorage.getItem('huisdier.actief'); if(a && load(a) && !TEST) openDier(a); })();
