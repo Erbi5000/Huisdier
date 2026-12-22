@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mijn Huisdier</title>
-<meta name="claude:search" content="Verzorgspel voor Milou: kies een konijn, cavia of goudhamster, richt het verblijf in en zorg er elke dag voor, net als echt. Hooi, groente, vitamine C, schoonmaken, wennen, ziektes herkennen, dierenarts en kosten. Feiten van het LICG.">
-<link rel="preload" as="image" href="art/konijn_wild.webp">
-<meta name="theme-color" content="#3b2a3f">
+<meta name="claude:search" content="Verzorgspel voor Milou: kies een konijn, cavia, rat of goudhamster, richt het verblijf in en zorg er elke dag voor, net als echt. Hooi, groente, vitamine C, schoonmaken, wennen, ziektes herkennen, dierenarts en kosten. Feiten van het LICG.">
+<link rel="preload" as="image" href="art/held.webp">
+<meta name="theme-color" content="#d9a777">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -16,40 +16,55 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<!-- DE KAMER (startscherm) -->
 <section id="sStart" class="screen on">
-  <div class="startwrap">
-    <div class="starthero" id="hero"></div>
-    <h1>Mijn Huisdier</h1>
-    <p class="sub">Konijn, cavia of hamster? Richt een verblijf in en zorg er elke dag voor. Net als echt.</p>
-    <div class="col">
-      <div class="col" id="gLijst"></div>
-      <button class="btn big alt" id="bNieuw">Kies je huisdier</button>
-    </div>
-    <button class="fsbtn" data-fs>⛶ Volledig scherm</button>
+  <div class="held"><img src="art/held.webp" alt=""><i></i></div>
+  <div class="paneel startpaneel">
+    <img class="blad l" src="art/u_blad.webp" alt=""><img class="blad r" src="art/u_blad.webp" alt="">
+    <h1 class="bord"><span>Mijn Huisdier</span></h1>
+    <p class="sub" id="startTekst"></p>
+    <div id="gLijst"></div>
+    <div id="soorten"></div>
+    <button class="btn big" id="bNieuw">Kies je huisdier</button>
+    <button class="btn ghost erbij" id="bTweede" hidden>Nog een huisdier erbij</button>
+    <div class="voet"><button class="fsbtn" data-fs>Volledig scherm</button></div>
   </div>
 </section>
+
+<!-- SPEL -->
 <section id="sSpel" class="screen">
-  <header class="top">
-    <div class="chip" id="cNaam"></div>
-    <div class="chip" id="cDag"></div>
-    <div class="sp"></div>
-    <button class="ib" id="bWissel" title="Ander huisdier" hidden>🔁</button>
-    <button class="ib" id="bVraag" title="Weet jij het?">❓</button>
-    <button class="ib" id="bBoek" title="Expertboek">📖</button>
-    <button class="ib" id="bMenu" title="Menu">☰</button>
-  </header>
-  <div class="scenebox"><div class="scene" id="scene"></div></div>
-  <div class="meters" id="meters"></div>
-  <div class="acts" id="acts"></div>
-  <div class="bottom"><button class="btn wide" id="bVolgende"></button><div class="klok">⏰ De echte klok loopt mee. Kom elke dag even kijken!</div></div>
+  <div class="scenebox" id="scenebox">
+    <div class="scene" id="scene"></div>
+    <div class="naamkaart" id="cNaam"></div>
+    <div class="rond">
+      <button id="bMenu" title="Instellingen"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><small>Instellingen</small></button>
+      <button id="bBoek" title="Leergids"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><small>Leergids</small></button>
+    </div>
+    <button class="dagknop" id="bVolgende"></button>
+  </div>
+  <div class="paneel">
+    <img class="blad l" src="art/u_blad.webp" alt=""><img class="blad r" src="art/u_blad.webp" alt="">
+    <div class="meters kaart" id="meters"></div>
+    <div class="hint kaart" id="hint"></div>
+    <div class="acts" id="acts"></div>
+  </div>
+  <nav class="nav" id="nav">
+    <button id="bKamer"><img src="art/u_huis.webp" alt=""><small>Kamer</small></button>
+    <button id="bVerblijf" class="aan"><svg class="kooi" viewBox="0 0 34 30" aria-hidden="true"><path d="M5 9q12-8 24 0M5 9v15M29 9v15M10 6.5v17.5M15 5v19M20 5v19M24.5 6.5v17.5" /><rect x="3" y="22" width="28" height="5" rx="1.5" fill="#c98d52" stroke="#6b431d"/></svg><small>Verblijf</small></button>
+    <button id="bSpullen"><img src="art/u_tas.webp" alt=""><small>Spullen</small></button>
+    <button id="bVraag"><img src="art/u_boek.webp" alt=""><small>Leerschool</small></button>
+  </nav>
 </section>
+
 <div class="dlg" id="dlg" hidden><div class="dlgbox" id="dlgbox"></div></div>
 <div class="toast" id="toast" hidden></div>
+<script src="iconen.js"></script>
 <script src="data.js"></script>
 <script src="dieren.js"></script>
+<script src="beeld.js"></script>
 <script src="game.js"></script>
+<script src="ui.js"></script>
 <script>
-document.getElementById('hero').innerHTML = ['konijn_wild','cavia_drie','hamster_goud'].map(k=>`<img src="art/${k}.webp" alt="">`).join('');
 if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 </script>
 </body>

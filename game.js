@@ -55,15 +55,6 @@ function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.t
 const ok = () => `<div class="row"><button class="btn" onclick="sluit()">Oké</button></div>`;
 
 // ---------- start ----------
-function initStart(){
-  const lijst = SOORT_IDS.map(load).filter(Boolean);
-  $('#gLijst').innerHTML = lijst.map(g => `<button class="btn big" style="flex-direction:column;gap:0" data-ga="${g.soort}">${SOORTEN[g.soort].em} Verder met ${g.dieren.map(d=>esc(d.naam)).join(' & ')}<small>${g.dieren.length>1 ? SOORTEN[g.soort].mv.replace(/^./,c=>c.toUpperCase()) : SOORTEN[g.soort].Naam}, dag ${g.dag}</small></button>`).join('');
-  $('#gLijst').onclick = e => { const b = e.target.closest('[data-ga]'); if(b) openDier(b.dataset.ga); };
-  const vrij = SOORT_IDS.filter(k => !lijst.find(g=>g.soort===k));
-  $('#bNieuw').hidden = !vrij.length;
-  $('#bNieuw').textContent = lijst.length ? 'Nog een huisdier' : 'Kies je huisdier';
-  $('#bNieuw').onclick = () => stapSoort(vrij, lijst.length>0);
-}
 function openDier(soort, wissel){
   S = load(soort); zetSoort(); try{ localStorage.setItem('huisdier.actief', soort); }catch(_){}
   show('sSpel'); $('#dlg').hidden = true; posities = null;
@@ -211,7 +202,7 @@ const ISIZE = {hangmat:.9, touw:.5, doos:.9, huisje:1.15, hooi:.8, water:.55, fl
 const FOTO = {
   konijn: {ok:() => S.verblijf==='buiten', bg:'art/bg_konijn.webp', W:1152, H:864, crop:[30,96,20,96], v:{xlB:46,xrB:82,xlF:46,xrF:83,yb:65,yf:75.5}, unit:13, gaas:[10.5,89.5,46,80.5,'#6b5a45']},
   cavia:  {ok:() => S.verblijf==='groot', bg:'art/bg_cavia.webp', W:1152, H:864, crop:[18,82,36,100], v:{xlB:24,xrB:76,xlF:20,xrF:80,yb:68,yf:88}, unit:14, gaas:[1,99,64,92,'#ffffff']},
-  hamster:{ok:() => S.verblijf==='bak' && S.bodem==='dik', bg:'art/bg_hamster.webp', W:1152, H:864, crop:[6,66,14,90], v:{xlB:13,xrB:62,xlF:12,xrF:63,yb:48.5,yf:51.5}, unit:12, hol:[17.5,67]},
+  hamster:{ok:() => S.verblijf==='bak' && S.bodem==='dik', bg:'art/bg_hamster_kooi.webp', W:756, H:872, crop:[0,100,0,100], v:{xlB:25,xrB:76,xlF:5,xrF:95,yb:63,yf:93}, unit:30, sB:.6},
   rat:    {ok:() => S.verblijf==='groot', bg:'art/bg_rat.webp', W:1448, H:1086, crop:[17,88,8,88], v:{xlB:28,xrB:74,xlF:26,xrF:78,yb:64.5,yf:70}, unit:19}
 };
 const foto = () => { const f = FOTO[S.soort]; return f && f.ok() ? f : null; };
@@ -223,7 +214,8 @@ function plaats(x, d, f = foto()){
   const v = f.v, [c0,c1,c2,c3] = f.crop;
   const xl = v.xlB + (v.xlF-v.xlB)*d, xr = v.xrB + (v.xrF-v.xrB)*d;
   const ix = xl + (xr-xl)*x/100, iy = v.yb + (v.yf-v.yb)*d;
-  return {l:(ix-c0)/(c1-c0)*100, t:(iy-c2)/(c3-c2)*100, s:(0.8+0.2*d)};
+  const sB = f.sB || .8;
+  return {l:(ix-c0)/(c1-c0)*100, t:(iy-c2)/(c3-c2)*100, s:(sB+(1-sB)*d)};
 }
 function fotoPct(ix, iy, f){ const [c0,c1,c2,c3] = f.crop; return {l:(ix-c0)/(c1-c0)*100, t:(iy-c2)/(c3-c2)*100}; }
 const eenheid = () => { const f = foto(); return f ? f.unit*100/(f.crop[1]-f.crop[0]) : ({konijn:30, cavia:26, hamster:22, rat:24})[S.soort]; };
@@ -245,7 +237,7 @@ const dierFoto = (soort, kleur, pose, cls='') => FOTO_SOORTEN.includes(soort) ? 
 function plekken(){
   const slaapt = isH() && S.fase==='dag';
   return S.dieren.map((d,i) => {
-    if(slaapt) return {x: 8, d: .3, pose:'slaap', flip:false, hol:true, verstopt: !foto() && heeft('huisje')};
+    if(slaapt) return {x: 8, d: .3, pose:'slaap', flip:false, hol:true, verstopt: heeft('huisje')};
     const p = posities && posities[i];
     return p && !p.hol ? p : {x: rnd(10,85), d: rnd(.3,1), pose:'zit', flip: kans(.5)};
   });
@@ -287,7 +279,7 @@ function render(){
   const hok = isH() ? 'glas' : S.verblijf==='kamer' ? 'kamer' : 'hok';
   sc.classList.toggle('tuin', buiten && !f);
   sc.classList.toggle('foto', !!f);
-  let h = '', laag = '';
+  let h = '<div class="vlak" id="vlak">', laag = '';
   if(f){
     const [c0,c1,c2,c3] = f.crop;
     h += `<img class="fotobg" src="${f.bg}" alt="" style="width:${10000/(c1-c0)}%;left:${-c0*100/(c1-c0)}%;top:${-c2*100/(c3-c2)}%">`;
@@ -315,40 +307,21 @@ function render(){
     h += laag;
     if(f.gaas){ const [x0,x1,y0,y1,kl] = f.gaas, a = fotoPct(x0,y0,f), z = fotoPct(x1,y1,f); h += `<div class="gaas" style="left:${a.l}%;top:${a.t}%;width:${z.l-a.l}%;height:${z.t-a.t}%;--kl:${kl}"></div>`; }
   } else h += laag + `</div>`;
+  if(isH() && S.fase==='dag' && heeft('huisje')){ const q = plaats(POS.huisje[0], POS.huisje[1], f); h += `<span class="zzz" style="left:${q.l}%;top:${q.t - eenheid()*.9}%;z-index:2060">z z z</span>`; }
+  h += '</div>';
   if(nacht) h += `<div class="nacht"></div>`;
-  h += `<div class="hint">${hint()}</div>`;
+  h += `<div class="rand"></div>`;
   sc.innerHTML = h;
+  $('#hint').innerHTML = hint();
   fitScene();
   renderDieren(false);
-  $('#cNaam').textContent = `${D.em} ${S.dieren.map(d=>d.naam).join(' & ')}`;
-  $('#cDag').textContent = `Dag ${S.dag} · ${nacht?'🌙 avond':'☀️ overdag'}`;
-  $('#bWissel').hidden = SOORT_IDS.filter(load).length < 2;
-  renderMeters(); renderActs();
-  $('#bVolgende').textContent = S.fase==='dag' ? '🌙  Het wordt avond' : `😴  Naar bed → dag ${S.dag+1}`;
-}
-function renderMeters(){
-  const m = (cls, t) => `<div class="meter ${cls}">${t}</div>`;
-  let h = '';
-  h += m(S.hooi<25?'bad':S.hooi<50?'warn':'', `🌾 hooi ${Math.round(S.hooi)}%`);
-  h += m(S.bevroren?'bad':S.waterDag===S.dag?'':'warn', `💧 water ${S.bevroren?'bevroren!':S.waterDag===S.dag?'vers':'oud'}`);
-  h += m(S.verzadigd<35?'bad':S.verzadigd<60?'warn':'', `🍽️ buik ${Math.round(S.verzadigd)}%`);
-  if(S.soort==='cavia') h += m(S.vitC<30?'bad':S.vitC<50?'warn':'', `🍊 vit. C ${Math.round(S.vitC)}%`);
-  h += m(S.schoon<40?'bad':S.schoon<65?'warn':'', `🧹 schoon ${Math.round(S.schoon)}%`);
-  h += m('', `💛 tam ${Math.round(S.tam)}%`);
-  const l = S.log[S.log.length-1];
-  if(l) h += m('', `⚖️ ${Math.round(l.g)} g <small>dag ${l.dag}</small>`);
-  $('#meters').innerHTML = h;
+  naamkaart(); renderMeters(); renderActs();
+  $('#bVolgende').textContent = S.fase==='dag' ? '🌙 Het wordt avond' : `😴 Naar bed`;
 }
 const ACTS = [
   ['hooi','Hooi','🌾'], ['eten','Groente','🥬'], ['korrels','Korrels','🥣'], ['water','Water','💧'], ['schoon','Schoon','🧹'],
   ['wennen','Wennen','✋'], ['extra','?','🏃'], ['kijk','Bekijken','🔍'], ['inricht','Inrichten','🛠️'], ['vet','Dierenarts','🩺']
 ];
-function renderActs(){
-  const done = {hooi:S.t.hooi, eten:S.t.eten&&S.t.eten.length, korrels:S.t.korrels, water:S.waterDag===S.dag, schoon:S.t.plas, wennen:S.t.wennen, extra:S.t.extra, kijk:S.t.kijk};
-  const extra = isH() ? ['🔎','Verstoppen'] : ['🏃','Loslopen'];
-  $('#acts').innerHTML = ACTS.map(([id,naam,ic]) => { if(id==='extra'){ ic=extra[0]; naam=extra[1]; } const img = ({hooi:'art/i_hooi.webp', eten:'art/e_paprika.webp', korrels:'art/i_voerbak.webp', water:'art/i_water.webp', inricht:'art/i_huisje.webp'})[id];
-    return `<button class="act ${done[id]?'done':''}" data-a="${id}">${img?`<img src="${img}" alt="">`:`<span class="em">${ic}</span>`}<span>${naam}</span></button>`; }).join('');
-}
 function hint(){
   const n = wie();
   const z = Object.keys(S.ziek).filter(k=>!S.ziek[k].beh);
@@ -378,19 +351,20 @@ function hint(){
   return S.fase==='avond' ? `${n} worden actief in de schemering.` : `${n} knabbelen aan het hooi. Tik op ❓ voor een vraag.`;
 }
 function fitScene(){
-  const box = document.querySelector('.scenebox'), sc = $('#scene'); if(!box) return;
+  const box = $('#scenebox'), sc = $('#scene'), v = $('#vlak'); if(!box || !v) return;
   const r = box.getBoundingClientRect(); if(!r.height) return;
+  sc.style.width = r.width+'px'; sc.style.height = r.height+'px';
   const f = S && foto();
-  let w = Math.floor(Math.min(r.width - 16, 760)), hgt;
-  if(f){ const asp = (f.crop[3]-f.crop[2])*f.H / ((f.crop[1]-f.crop[0])*f.W); w = Math.floor(Math.min(w, (r.height-4)/asp)); hgt = Math.floor(w*asp); }
-  else hgt = Math.floor(clamp(r.height - 4, w*0.62, w*0.92));
-  sc.style.width = w+'px'; sc.style.height = hgt+'px';
-  sc.style.setProperty('--asp', hgt/w);
+  // Het verblijf vult het hele vak (zoals een foto met 'cover'); de vloer blijft in beeld.
+  const asp = f ? (f.crop[3]-f.crop[2])*f.H / ((f.crop[1]-f.crop[0])*f.W) : clamp(r.height/r.width, .62, .92);
+  let w = Math.max(r.width, r.height/asp), hgt = w*asp;
+  const vy = f ? ((f.v.yb+f.v.yf)/2 - f.crop[2])/(f.crop[3]-f.crop[2]) : .72;  // midden van de vloer
+  let top = clamp(r.height*.62 - vy*hgt, r.height - hgt, 0);
+  v.style.width = w+'px'; v.style.height = hgt+'px'; v.style.left = (r.width-w)/2+'px'; v.style.top = top+'px';
 }
 let rsT; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(()=>S && render(), 120); });
 
 // ---------- acties ----------
-$('#acts').onclick = e => { const b = e.target.closest('[data-a]'); if(b) actie(b.dataset.a); };
 $('#scene').onclick = e => { const d = e.target.closest('.dier'); if(d) aaien(+d.dataset.d); };
 function actie(a){ ({hooi, eten:groente, korrels, water, schoon:schoonmaken, wennen, extra, kijk:bekijken, inricht:()=>stapInrichten(false), vet:dierenarts})[a](); }
 
@@ -772,7 +746,6 @@ function vraag(){
       $('#uitleg').innerHTML = expert(`${j===goed?'⭐ Goed!':'Helaas. Het antwoord is: <b>'+as[goed]+'</b>.'} ${uitleg}`, j===goed?'good':'bad') + `<div class="row"><button class="btn ghost" onclick="vraag()">Nog een</button><button class="btn" onclick="sluit()">Klaar</button></div>`;
     }});
 }
-$('#bVraag').onclick = vraag;
 
 // ---------- boek ----------
 function boek(tab='weetjes'){
@@ -841,14 +814,6 @@ $('#bMenu').onclick = () => {
     }
   }});
 };
-$('#bWissel').onclick = () => {
-  const lijst = SOORT_IDS.filter(k => k!==S.soort && load(k));
-  if(!lijst.length) return;
-  save();
-  if(lijst.length===1) return openDier(lijst[0], true);
-  dlg(`<h2>🔁 Naar welk dier?</h2><div class="choices">${lijst.map(k=>{ const g = load(k); return `<button class="choice" data-k="${k}"><div class="em">${SOORTEN[k].em}</div><div><b>${g.dieren.map(d=>esc(d.naam)).join(' & ')}</b><span>${SOORTEN[k].Naam}</span></div></button>`; }).join('')}</div>`,
-    {onclick: e => { const b = e.target.closest('.choice'); if(b) openDier(b.dataset.k, true); }});
-};
 document.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => {
   const d = document, el = d.documentElement;
   if(d.fullscreenElement || d.webkitFullscreenElement){ (d.exitFullscreen||d.webkitExitFullscreen).call(d); return; }
@@ -856,6 +821,4 @@ document.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => {
   if(f) f.call(el).catch(()=>{}); else toast('Op de iPhone: deel-knop → "Zet op beginscherm" voor volledig scherm.');
 });
 
-// ---------- begin ----------
-initStart();
-(function(){ const a = localStorage.getItem('huisdier.actief'); if(a && load(a) && !TEST) openDier(a); })();
+
