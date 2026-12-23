@@ -44,14 +44,14 @@ function renderMeters(){
 // ---------- de vier knoppen ----------
 const GROEP = {
   voeren:{naam:'Voeren', acts:['hooi','eten','korrels','water']},
-  aandacht:{naam:'Aandacht', ic:'ic_hand', acts:['wennen','truc','extra']},
+  aandacht:{naam:'Aandacht', ic:'ic_hand', acts:['wennen','truc','extra','dool']},
   schoon:{naam:'Schoonmaken', ic:'ic_spons', acts:['schoon']},
   checken:{naam:'Checken', ic:'u_loep', acts:['kijk','vet']}
 };
 const groepIc = g => g==='voeren' ? (korrelDier() ? 'i_voerbak' : 'i_hooi') : GROEP[g].ic;
 const WAT = {
   hooi:'Vers hooi, onbeperkt.', eten:'Groente en blaadjes, soms iets lekkers.', korrels:'Een afgemeten schepje voer.', water:'Elke dag vers water.',
-  wennen:'Rustig aan elkaar wennen.', truc:'Oefenen met een klikker en iets lekkers.', extra:'', schoon:'Plasplekken weg of een grote schoonmaak.', kijk:'Goed kijken: ogen, tanden, vacht, nagels. En wegen.', vet:'Voor als er iets niet klopt.'
+  wennen:'Rustig aan elkaar wennen.', truc:'Oefenen met een klikker en iets lekkers.', extra:'', dool:'Zoek samen de weg. Zo vaak je wilt.', schoon:'Plasplekken weg of een grote schoonmaak.', kijk:'Goed kijken: ogen, tanden, vacht, nagels. En wegen.', vet:'Voor als er iets niet klopt.'
 };
 function actsVan(g){
   return GROEP[g].acts.map(id => ACTS.find(a => a[0]===id)).filter(Boolean).map(([id,naam,ic]) => id==='extra' ? (isH() ? [id,'Rennen','🏃'] : [id,'Loslopen','🏃']) : [id,naam,ic]);
@@ -68,7 +68,7 @@ function nodig(){
   if(S.dag - (S.log[S.log.length-1]||{dag:0}).dag >= 7) n.kijk = n.checken = 1;
   return n;
 }
-const ACT_IC = {hooi:'i_hooi', eten:'e_paprika', korrels:'i_voerbak', water:'i_water', wennen:'ic_hand', schoon:'ic_spons', kijk:'ic_loep', vet:'ic_steth'};
+const ACT_IC = {hooi:'i_hooi', eten:'e_paprika', korrels:'i_voerbak', water:'i_water', wennen:'ic_hand', dool:'i_tunnel', schoon:'ic_spons', kijk:'ic_loep', vet:'ic_steth'};
 function renderActs(){
   const n = nodig();
   $('#acts').innerHTML = Object.entries(GROEP).map(([g,x]) => `<button class="groep g-${g} ${n[g]?'nodig':''}" data-g="${g}"><span>${plaatje(groepIc(g))}<b>${x.naam}</b></span></button>`).join('');

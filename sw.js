@@ -1,11 +1,21 @@
 // Bij elke update CACHE ophogen.
-const CACHE = 'huisdier-v15';
-const FILES = ['./','index.html','style.css','iconen.js','data.js','dieren.js','beeld.js','levend.js','seizoen.js','game.js','doe.js','gedrag.js','plek.js','spel.js','proef.js','ui.js','bewaar.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
+const CACHE = 'huisdier-v16';
+const FILES = ['./','index.html','style.css','iconen.js','data.js','dieren.js','beeld.js','levend.js','seizoen.js','game.js','doe.js','gedrag.js','plek.js','spel.js','doolhof.js','lib/three.min.js','proef.js','ui.js','bewaar.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
   'art/bg_vet.webp',
   'art/in_cavia_kerst.webp',
   'art/in_hamster_kerst.webp',
   'art/in_konijn_sneeuw.webp',
   'art/in_rat_kerst.webp',
+  'art/d_aarde.webp',
+  'art/d_aarde_n.webp',
+  'art/d_blad.webp',
+  'art/d_golf.webp',
+  'art/d_heg.webp',
+  'art/d_hout.webp',
+  'art/d_hout_n.webp',
+  'art/d_karton.webp',
+  'art/d_snippers.webp',
+  'art/d_snippers_n.webp',
   'art/v_gras.webp',
   'art/v_kamer.webp',
   'art/v_kleed.webp',

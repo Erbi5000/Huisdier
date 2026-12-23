@@ -312,7 +312,7 @@ function render(){
 }
 const ACTS = [
   ['hooi','Hooi','🌾'], ['eten','Groente','🥬'], ['korrels','Korrels','🥣'], ['water','Water','💧'], ['schoon','Schoon','🧹'],
-  ['wennen','Wennen','✋'], ['extra','?','🏃'], ['truc','Trucjes leren','🎓'], ['kijk','Bekijken','🔍'], ['inricht','Inrichten','🛠️'], ['vet','Dierenarts','🩺']
+  ['wennen','Wennen','✋'], ['extra','?','🏃'], ['truc','Trucjes leren','🎓'], ['dool','Doolhof','🐾'], ['kijk','Bekijken','🔍'], ['inricht','Inrichten','🛠️'], ['vet','Dierenarts','🩺']
 ];
 function hint(){
   const n = wie();
@@ -358,7 +358,7 @@ if(window.ResizeObserver) new ResizeObserver(() => { const v = $('#vlak'); if(!S
 let rsT; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(()=>S && render(), 120); });
 
 // ---------- acties ----------
-function actie(a){ ({hooi, eten:groente, korrels, water, schoon:schoonmaken, wennen, extra, truc:trucjes, kijk:bekijken, inricht:()=>stapInrichten(false), vet:dierenarts})[a](); }
+function actie(a){ ({hooi, eten:groente, korrels, water, schoon:schoonmaken, wennen, extra, truc:trucjes, dool:() => doolhof(), kijk:bekijken, inricht:()=>stapInrichten(false), vet:dierenarts})[a](); }
 
 function hooi(){
   if(heeft('hooi') && !korrelDier() && S.hooi < 95) return doeVullen({id:'hooi', tool:'<img src="art/i_hooi.webp" alt="">', klas:'hooi', tekst:'Hou je vinger op de hooiruif tot hij vol is', overloop:false, kleur:'#b9a04a', klaar:ja => { if(ja) hooiKlaar(); }});

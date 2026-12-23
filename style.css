@@ -395,3 +395,8 @@ table.shop input{width:80px;padding:4px 6px;border-radius:8px;border:2px solid v
 .verpl .scene{cursor:grab}.verpl .scene .dier{opacity:.45!important;pointer-events:none}
 .verpl .scene .ding img{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px rgba(255,255,255,.85))}
 .verpl .scene .ding.pak img{filter:drop-shadow(0 0 3px #ffd54a) drop-shadow(0 0 8px #ffb300) drop-shadow(0 8px 6px rgba(0,0,0,.35))}
+/* doolhof */
+#spel.dool::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 62% at 50% 50%,transparent 58%,rgba(20,10,2,.5))}
+#spel.dool .spelkop,#spel.dool .speltekst,.spelknoppen{z-index:2}
+.dool .spelkop>b{flex:none;overflow:visible}.dool .spelstand{gap:4px;padding:9px 10px;min-width:0}.dool .spelstand img{height:22px;width:auto;max-width:21px;min-width:0;flex:0 1 auto;object-fit:contain;filter:grayscale(1);opacity:.38}.dool .spelstand img.ja{filter:none;opacity:1}
+.spelknoppen{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;pointer-events:none}.spelknoppen .btn{pointer-events:auto;margin:0;flex:none}
