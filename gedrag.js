@@ -43,8 +43,8 @@ function tekenBeest(b){
 // waar moet dier i staan om bij een ding te kunnen? kant -1 = links ervan (kijkt naar rechts)
 function plekBij(id, i, kant){
   const f = foto(); let x, d;
-  if(id === 'eten'){ x = POS.voerbak[0] + 6; d = .95; }
-  else { const m = f && f.muur && f.muur[id]; if(m){ d = .5; const v = f.v, xl = v.xlB + (v.xlF-v.xlB)*d, xr = v.xrB + (v.xrF-v.xrB)*d; x = (m[0]-xl)/(xr-xl)*100; } else { x = POS[id][0]; d = POS[id][2] ? .4 : POS[id][1]; } }
+  if(id === 'eten'){ const p = plekVan('voerbak'); x = p[0] + 6; d = p[1] + .1; }
+  else { const m = muurVan(id, f), p = plekVan(id); if(m){ d = .5; const v = f.v, xl = v.xlB + (v.xlF-v.xlB)*d, xr = v.xrB + (v.xrF-v.xrB)*d; x = (m[0]-xl)/(xr-xl)*100; } else { x = p[0]; d = p[2] ? .4 : p[1]; } }
   const v = f ? f.v : null, d2 = clamp(d + (POS[id] && POS[id][2] ? 0 : .06), f ? .42 : .2, 1), q = plaats(50, d2, f), w = dierBreedte(S.dieren[i])*q.s, bre = v ? (v.xlB + (v.xlF-v.xlB)*d2, (v.xrB + (v.xrF-v.xrB)*d2) - (v.xlB + (v.xlF-v.xlB)*d2)) : 100;
   const af = w*.52/bre*100 + 3; let k = kant || (i ? 1 : -1); if(!kant && S.dieren.length < 2 && dekt(x + af, d2) < dekt(x - af, d2)) k = 1; if(x + k*af < 4) k = 1; if(x + k*af > 96) k = -1;
   if(i && !kant && plekBij(id, 0).flip === k > 0) return {x:clamp(x + k*af*1.7, 4, 96), d:clamp(d2 + .38, 0, 1), flip:k > 0};   // zelfde kant als de ander: ernaast gaan zitten
@@ -52,6 +52,7 @@ function plekBij(id, i, kant){
 }
 const ander = b => BEEST.l.find(o => o !== b && !o.slaapt);
 function vrij(b, x, d){ const o = ander(b); if(!o) return x; const g = o.stap && o.stap.ga ? o.stap : o; if(Math.abs(g.x - x) < 34 && Math.abs(g.d - d) < .5) x = g.x > 50 ? Math.max(5, g.x - rnd(38,50)) : Math.min(93, g.x + rnd(38,50)); return x; }
+const bijHuisje = () => { const p = plekVan('huisje'); return {x:p[0] + 8, d:clamp(p[1] + .15, .3, 1.05), flip:true}; };   // voor de ingang
 const naar = (p, snel=1) => ({ga:1, x:p.x, d:p.d, kijk:p.flip, snel});
 
 // ---------- eigen ideeën ----------
@@ -90,8 +91,8 @@ function doe(b, n){
   if(n === 'popcorn') P.push({doe:'popcorn', duur:.8}, {doe:'popcorn', duur:.9});
   if(n === 'graaf') P.push(wandel(b, 30), {doe:'graaf', duur:rnd(2.5,4.5)}, {doe:'snuffel', duur:1.5});
   if(n === 'draai') P.push({doe:'draai', duur:1.2});
-  if(n === 'schuil') P.push(naar({x:POS.huisje[0] + 8, d:foto() ? .3 : POS.huisje[1] + .12, flip:true}), {doe:'schuil', duur:rnd(4,9)});
-  if(n === 'wiel') P.push(naar({x:POS.wiel[0] - 4, d:.2, flip:false}), {doe:'wiel', duur:rnd(7,13)});
+  if(n === 'schuil') P.push(naar(bijHuisje()), {doe:'schuil', duur:rnd(4,9)});
+  if(n === 'wiel') P.push(naar({x:plekVan('wiel')[0] - 4, d:plekVan('wiel')[1] + .2, flip:false}), {doe:'wiel', duur:rnd(7,13)});
   if(n === 'samen' && o){ const k = o.x > 50 ? -1 : 1; P.push(naar({x:clamp(o.x + k*naast(b, o.d), 5, 94), d:o.d, flip:k > 0}), {doe:'poets', duur:rnd(3,5)}); o.plan = [{ga:1, x:o.x, d:o.d, kijk:k < 0, snel:1}, {doe:'geniet', duur:7}]; volg(o); }
   if(n === 'achterna' && o){ const p = wandel(b, 70); P.push({...p, snel:1.5}, {...wandel(b, 60), snel:1.5}); o.plan = [{doe:'kijk', duur:.35}, {ga:1, x:clamp(p.x + (p.x > b.x ? -34 : 34), 5, 94), d:p.d, snel:1.5}, {doe:'kijk', duur:1}]; volg(o); }
   volg(b);
@@ -99,7 +100,7 @@ function doe(b, n){
 // afstand in vloer-x waarop twee dieren neus aan neus zitten
 function naast(b, d){ const f = foto(), q = plaats(0, d, f), q2 = plaats(100, d, f); return dierBreedte(S.dieren[b.i])*q.s*.93/(q2.l - q.l)*100; }
 // hoeveel spullen staan er voor deze plek? (dan zie je het dier niet goed)
-function dekt(x, d){ return ITEM_VOLGORDE.reduce((n, id) => { const p = POS[id]; if(!heeft(id) || !p || p[2] || p[1] <= d + .02) return n; const a = Math.abs(p[0] - x); return a < 24 ? n + (24 - a)*ISIZE[id]*(p[1] - d < .45 ? 1 : .4) : n; }, 0); }
+function dekt(x, d){ return ITEM_VOLGORDE.reduce((n, id) => { const p = POS[id] && plekVan(id); if(!heeft(id) || !p || p[2] || p[1] <= d + .02) return n; const a = Math.abs(p[0] - x); return a < 24 ? n + (24 - a)*ISIZE[id]*(p[1] - d < .45 ? 1 : .4) : n; }, 0); }
 function wandel(b, ver){ const f = foto(); let best = null;
   for(let i=0;i<7;i++){ const d = clamp(b.d + rnd(-.4,.4), f ? .5 : .2, 1), x = vrij(b, clamp(b.x + rnd(-ver, ver), 5, 93), d), k = dekt(x, d) + rnd(0,5); if(!best || k < best.k) best = {ga:1, x, d, snel:1, k}; }
   return best; }
@@ -187,7 +188,7 @@ function hartje(b, x, y){ const v = $('#vlak').getBoundingClientRect(), e = docu
 
 // ---------- aanraken ----------
 const AAI = {b:null, len:0, x:0, y:0, t:0, klaar:false};
-function vlucht(b, tekst){ b.plan = [{doe:'bang', duur:.45}, {...(heeft('huisje') ? naar({x:POS.huisje[0]+10, d:foto() ? .34 : .3, flip:true}) : naar({x:b.x > 50 ? 6 : 93, d:.55})), snel:2.4}, ...(heeft('huisje') ? [{doe:'schuil', duur:4}] : [{doe:'kijk', duur:3}])]; volg(b); if(S.soort === 'konijn') klank('stamp'); else klank('piep'); if(tekst) wolk(b, tekst, 4); }
+function vlucht(b, tekst){ b.plan = [{doe:'bang', duur:.45}, {...(heeft('huisje') ? naar(bijHuisje()) : naar({x:b.x > 50 ? 6 : 93, d:.55})), snel:2.4}, ...(heeft('huisje') ? [{doe:'schuil', duur:4}] : [{doe:'kijk', duur:3}])]; volg(b); if(S.soort === 'konijn') klank('stamp'); else klank('piep'); if(tekst) wolk(b, tekst, 4); }
 function richt(b, cx, cy, duur=1.6){ const r = b.el.getBoundingClientRect(), kx = r.left + r.width*(b.flip ? .2 : .8), ky = r.top + r.height*.35; b.lijf.kijkNaar((cx - kx)/(r.width*.7)*(b.flip ? -1 : 1), (cy - ky)/(r.width*.7), duur); }
 function tikBeest(b){
   const soort = S.soort, keus = {konijn:['was','binky','lui','sta','snuffel','stamp'], cavia:['was','popcorn','lui','sta','snuffel','wiek'], hamster:['was','graaf','sta','snuffel','wang'], rat:['was','sta','snuffel','lui']}[soort];

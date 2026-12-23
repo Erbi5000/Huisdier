@@ -387,3 +387,11 @@ table.shop input{width:80px;padding:4px 6px;border-radius:8px;border:2px solid v
 .misser{display:flex;align-items:center;gap:12px;margin-top:8px}.misser img{width:52px;height:46px;object-fit:contain;flex:none}.misser b{display:block}
 .trucbalk{display:block;height:9px;border-radius:9px;background:#e8d8bf;margin-top:7px;overflow:hidden}.trucbalk i{display:block;height:100%;border-radius:9px;background:#74b43f}
 .held canvas{position:absolute;inset:0;width:100%;height:100%}
+/* spullen zelf neerzetten */
+.verplbar{position:absolute;inset:6px 10px;z-index:40;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;text-align:center;font-size:17px;padding:14px}
+.verplbar .row{margin:0;width:100%;display:flex;gap:10px;justify-content:center}.verplbar .btn{margin:0;flex:0 1 auto}
+.plekuitleg{font-size:15px;line-height:1.35;max-width:420px}.plekuitleg .fout{color:#b3372b;font-weight:800}
+.verpl .naamkaart,.verpl .rond,.verpl .dagknop,.verpl .proefknop,.verpl .wolk{visibility:hidden}
+.verpl .scene{cursor:grab}.verpl .scene .dier{opacity:.45!important;pointer-events:none}
+.verpl .scene .ding img{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px rgba(255,255,255,.85))}
+.verpl .scene .ding.pak img{filter:drop-shadow(0 0 3px #ffd54a) drop-shadow(0 0 8px #ffb300) drop-shadow(0 8px 6px rgba(0,0,0,.35))}

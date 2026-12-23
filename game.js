@@ -105,12 +105,13 @@ function stapInrichten(eerste){
   const ids = ITEM_VOLGORDE.filter(id => ITEMS[id].per[S.soort]);
   let h = `<h2>${eerste?'Richt het verblijf in':'Inrichten'}</h2><p>Tik op een ding om het erin te zetten of eruit te halen. Bij elk ding lees je of het een goed idee is.</p><div class="grid3">`;
   ids.forEach(id => { const it = ITEMS[id]; h += `<button class="item ${heeft(id)?'on':''}" data-i="${id}">${itemPic(id)}${it.naam}</button>`; });
-  h += `</div><div id="uitleg"></div><div class="row"><button class="btn" id="bKlaar">${eerste?'Klaar, verder':'Klaar'}</button></div>`;
+  h += `</div><div id="uitleg"></div><div class="row">${eerste ? '' : '<button class="btn ghost" id="bVerpl">Spullen verplaatsen</button>'}<button class="btn" id="bKlaar">${eerste?'Klaar, verder':'Klaar'}</button></div>`;
   dlg(h, {onclick: e => {
     if(e.target.id==='bKlaar'){
       if(eerste) return stapDieren();
       save(); return sluit();
     }
+    if(e.target.id==='bVerpl') return Object.keys(S.items).length ? verplaatsStart() : toast('Zet eerst iets in het verblijf.');
     const b = e.target.closest('.item'); if(!b) return;
     const id = b.dataset.i;
     if(heeft(id)) delete S.items[id]; else {
@@ -197,6 +198,11 @@ let posities = null;
 // Plek van spullen: [x 0..100 over de vloer, diepte 0 (achter) .. 1 (voor)], of [x, y, 'muur'] in de getekende scène.
 const POS = {hangmat:[50,30,'muur'], touw:[24,22,'muur'], doos:[66,.6], huisje:[10,.15], hooi:[38,38,'muur'], water:[70,.8], fles:[92,34,'muur'], voerbak:[55,.85], toilet:[88,.4], takken:[26,.9],
   graaf:[24,.05], plateau:[62,.05], tunnel:[42,.5], wiel:[82,.0], wielklein:[82,.0], zandbad:[48,.25], bal:[20,.65], steen:[6,.95], wiel2:[82,.0], kerst:[50,10,'muur']};
+// Waar een ding nu staat: de vaste plek, of de plek waar je het zelf hebt neergezet (S.plek, zie plek.js).
+const eigenPlek = id => { const p = S.plek && S.plek[id]; return Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]) ? p : null; };
+function plekVan(id){ const v = POS[id], p = eigenPlek(id); if(!p) return v; return v[2] ? (foto() ? v : p[2] ? v : [p[0], p[1], 'muur']) : [p[0], p[1]]; }
+// hangende dingen in een foto: [x, y, maat] in % van de foto
+function muurVan(id, f = foto()){ const m = f && f.muur && f.muur[id]; if(!m) return null; const p = eigenPlek(id); return p && p[2] ? [p[0], p[1], m[2]] : m; }
 const ISIZE = {hangmat:.9, touw:.5, doos:.9, huisje:1.15, hooi:.8, water:.55, fles:.35, voerbak:.5, toilet:.85, takken:.75, graaf:1, plateau:.95, tunnel:.95, wiel:.95, wielklein:.75, zandbad:.6, bal:.6, steen:.35, wiel2:.95, kerst:.8};
 // Foto-achtergronden (Gemini). Alleen bij het goede verblijf; anders de getekende scène.
 // crop en vloer in % van de foto. unit = breedte van een volwassen dier in % van de foto.
@@ -282,26 +288,26 @@ function render(){
     let extra = '';
     if(id==='hooi') extra = `<span class="oud" style="background:${S.hooi<30?'#f6c1b5':'#e9f1d8'}">${Math.round(S.hooi)}%</span>`;
     if((id==='water'||id==='fles') && S.waterDag!==S.dag) extra = `<span class="oud">${S.bevroren?'ijs!':'oud'}</span>`;
-    const ps = POS[id];
+    const ps = plekVan(id);
     let q = ps[2] ? (f ? plaats(ps[0], 0, f) : {l:ps[0], t:ps[1], s:1}) : plaats(ps[0], ps[1], f);
-    if(ps[2] && f){ const m = f.muur && f.muur[id]; if(m){ q = fotoPct(m[0], m[1], f); q.s = m[2]; } else q.t -= u*0.35; }
+    if(ps[2] && f){ const m = muurVan(id, f); if(m){ q = fotoPct(m[0], m[1], f); q.s = m[2]; } else q.t -= u*0.35; }
     laag += `<div class="ding ${ps[2]?'hangt':''}" data-i="${id}" style="left:${q.l}%;top:${q.t}%;width:${u*ISIZE[id]*q.s}%;z-index:${Math.round(q.t*10)}">${itemPic(id)}${extra}</div>`;
   }
-  if(S.t.eten && S.t.eten.length){ const q = plaats(POS.voerbak[0]+6, .95, f); laag += `<div class="ding" style="left:${q.l}%;top:${q.t}%;width:${u*.4}%;z-index:${Math.round(q.t*10)+1}"><img src="art/e_${S.t.eten[S.t.eten.length-1]}.webp" alt=""></div>`; }
+  if(S.t.eten && S.t.eten.length){ const vb = plekVan('voerbak'), q = plaats(vb[0]+6, vb[1]+.1, f); laag += `<div class="ding" style="left:${q.l}%;top:${q.t}%;width:${u*.4}%;z-index:${Math.round(q.t*10)+1}"><img src="art/e_${S.t.eten[S.t.eten.length-1]}.webp" alt=""></div>`; }
   laag += `<div id="dierLaag"></div>`;
   if(f){
     h += laag;
     if(f.gaas){ const [x0,x1,y0,y1,kl] = f.gaas, a = fotoPct(x0,y0,f), z = fotoPct(x1,y1,f); h += `<div class="gaas" style="left:${a.l}%;top:${a.t}%;width:${z.l-a.l}%;height:${z.t-a.t}%;--kl:${kl}"></div>`; }
   } else h += laag + `</div>`;
-  if(isH() && S.fase==='dag' && heeft('huisje')){ const q = plaats(POS.huisje[0], POS.huisje[1], f); h += `<span class="zzz" style="left:${q.l}%;top:${q.t - eenheid()*.6}%;z-index:2060">z z z</span>`; }
+  if(isH() && S.fase==='dag' && heeft('huisje')){ const q = plaats(...plekVan('huisje'), f); h += `<span class="zzz" style="left:${q.l}%;top:${q.t - eenheid()*.6}%;z-index:2060">z z z</span>`; }
   h += '</div>';
   if(nacht) h += `<div class="nacht"></div>`;
   h += `<div class="rand"></div>`;
   sc.innerHTML = h;
   $('#hint').innerHTML = hint();
-  fitScene();
-  renderDieren(); seizoenScene(nacht);
-  naamkaart(); renderMeters(); renderActs(); proefKnop(); fotoKijk();
+  naamkaart(); renderMeters(); renderActs(); proefKnop();
+  fitScene();   // pas meten als het paneel eronder zijn echte hoogte heeft
+  renderDieren(); seizoenScene(nacht); fotoKijk();
   $('#bVolgende').textContent = S.fase==='dag' ? '🌙 Het wordt avond' : `😴 Naar bed`;
 }
 const ACTS = [
@@ -342,12 +348,13 @@ function fitScene(){
   sc.style.width = r.width+'px'; sc.style.height = r.height+'px';
   const f = S && foto();
   // Het verblijf vult het hele vak (zoals een foto met 'cover'); de vloer blijft in beeld.
-  const asp = f ? (f.crop[3]-f.crop[2])*f.H / ((f.crop[1]-f.crop[0])*f.W) : clamp(r.height/r.width, .62, .92);
+  const asp = f ? (f.crop[3]-f.crop[2])*f.H / ((f.crop[1]-f.crop[0])*f.W) : clamp(r.height/r.width, .62, 1.3);
   let w = clamp(r.height/asp, r.width, r.width*1.1), hgt = w*asp;  // hooguit 10% van de zijkanten kwijt
   const vy = f ? ((f.v.yb+f.v.yf)/2 - f.crop[2])/(f.crop[3]-f.crop[2]) : .72;  // midden van de vloer
   let top = clamp(r.height*.7 - vy*hgt, r.height - hgt, 0);
   v.style.width = w+'px'; v.style.height = hgt+'px'; v.style.left = (r.width-w)/2+'px'; v.style.top = top+'px';
 }
+if(window.ResizeObserver) new ResizeObserver(() => { const v = $('#vlak'); if(!S || !v) return; fitScene(); BEEST.W = v.clientWidth; BEEST.H = v.clientHeight; }).observe($('#scenebox'));
 let rsT; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(()=>S && render(), 120); });
 
 // ---------- acties ----------

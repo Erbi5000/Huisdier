@@ -81,6 +81,7 @@ function openGroep(g){
 $('#acts').addEventListener('click', e => { const b = e.target.closest('.groep'); if(b) openGroep(b.dataset.g); });
 $('#nav').addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b || !S) return;
+  if(verplaats) verplaatsStop();
   if(b.id==='bKamer') return naarKamer();
   if(b.id==='bVraag') return vraag();
   if(b.id==='bSpullen') return actie('inricht');
