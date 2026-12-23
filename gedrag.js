@@ -15,7 +15,7 @@ function renderDieren(){
   posities.forEach(b => {
     if(b.verstopt) return b.el = null;
     const el = document.createElement('div'); el.className = 'dier'; el.dataset.d = b.i; el.innerHTML = `<div class="lijf"><img alt="" draggable="false"></div>${b.slaapt ? '<span class="zzz">z z z</span>' : ''}`;
-    b.el = el; b.draai = el.firstChild; b.img = b.draai.firstChild; b.cv = null; b.src = ''; laag.append(el); zetBeest(b); tekenBeest(b, true);
+    b.el = el; b.draai = el.firstChild; b.img = b.draai.firstChild; b.img.onerror = () => { if(!b.nogeens){ b.nogeens = 1; b.img.src = b.src + '?opnieuw=' + Date.now(); } }; b.cv = null; b.src = ''; laag.append(el); zetBeest(b); tekenBeest(b, true);
   });
   if(!BEEST.raf) BEEST.raf = requestAnimationFrame(beestLus);
 }
@@ -30,8 +30,8 @@ function zetBeest(b){
 }
 function tekenBeest(b){
   if(b.foto && LEEF.kan() && !LEEF.geldig(b.foto)) b.foto = LEEF.laad(b.src);
-  const o = b.foto; if(!o || !o.klaar || !LEEF.kan()){ if(b.cv && !LEEF.kan()){ b.cv.remove(); b.cv = null; b.el.classList.remove('leeft'); } return; }
-  const R = LEEF.RUIM, w = b.w*BEEST.W/100, r = Math.min(devicePixelRatio || 1, 2.5), q = LEEF.schilder(o, b.lijf.st, w*r); if(!q) return;
+  const o = b.foto; if(!o || !o.klaar || LEEF.stuk(b.src) || !LEEF.kan()){ if(b.cv && (LEEF.stuk(b.src) || !LEEF.kan())){ b.cv.remove(); b.cv = null; b.el.classList.remove('leeft'); } return; }
+  const R = LEEF.RUIM, w = b.w*BEEST.W/100, r = Math.min(devicePixelRatio || 1, 2.5), q = LEEF.schilder(o, b.lijf.st, w*r); if(!q){ if(b.cv && LEEF.stuk(b.src)) tekenBeest(b); return; }
   if(!b.cv){ b.cv = document.createElement('canvas'); b.cv.className = 'levend'; b.draai.append(b.cv); b.el.classList.add('leeft'); }
   if(b.cv.width !== q.w || b.cv.height !== q.h){ b.cv.width = q.w; b.cv.height = q.h; } else b.cx.clearRect(0, 0, q.w, q.h);
   if(b.vorm !== o.h){ b.vorm = o.h; b.cv.style.cssText = `left:${R.x0*100}%;width:${(R.x1-R.x0)*100}%;bottom:${R.y0/o.h*100}%`; }

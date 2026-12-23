@@ -34,10 +34,10 @@ const LEEF = (() => {
     vec2 b = (r - vec2(.4, .55*uH))/vec2(.36, .36*uH); p += (r - vec2(.4, .7*uH))*uAdem*exp(-dot(b, b)*1.2)*vec2(.5, 1.);
     vec2 g = (r - uNeus)/vec2(.05, .042); p += uNeusD*exp(-dot(g, g));
     vec2 m = (r - uNeus - vec2(-.035, .05))/vec2(.07, .04); p.y += uKauw*exp(-dot(m, m)); p.x += uKauw*.5*exp(-dot(m, m));
-    for(int i=0;i<2;i++) if(uOor[i].z != 0. || uOor[i].w != 0.){ vec2 a = uOor[i].xy, d = uOor[i].zw - a; float L = length(d), t = dot(r - a, d)/(L*L), z = abs(dot(r - a, vec2(-d.y, d.x)/L)); p = dr(p, a, uOorH[i]*smoothstep(-.05, .55, t)*(1. - smoothstep(1.15, 1.45, t))*(1. - smoothstep(L*.34, L*.6, z))); }
-    if(uKop.z > 0.){ vec2 e = (r - uKop.xy)/uKop.zw; float d = length(e), w = 1. - smoothstep(.8, 1.55, d); vec2 s = (r - mix(uKop.xy, uNeus, .55))/uKop.zw; float bol = exp(-dot(s, s)*1.5);
+    for(int i=0;i<2;i++) if(uOor[i].z != 0. || uOor[i].w != 0.){ vec2 a = uOor[i].xy, d = uOor[i].zw - a; float L = max(length(d), .0001), t = dot(r - a, d)/(L*L), z = abs(dot(r - a, vec2(-d.y, d.x)/L)); p = dr(p, a, uOorH[i]*smoothstep(-.05, .55, t)*(1. - smoothstep(1.15, 1.45, t))*(1. - smoothstep(L*.34, L*.6, z))); }
+    if(uKop.z > 0.){ vec2 e = (r - uKop.xy)/max(uKop.zw, vec2(.0001)); float d = length(e), w = 1. - smoothstep(.8, 1.55, d); vec2 s = (r - mix(uKop.xy, uNeus, .55))/max(uKop.zw, vec2(.0001)); float bol = exp(-dot(s, s)*1.5);
       p += uKijk*uKop.z*(bol*.24 + w*.08); p = dr(p, uNek, uKopH*w); }
-    for(int i=0;i<3;i++){ vec2 q = r - uV[i].xy; float w = exp(-q.x*q.x/(uV[i].z*uV[i].z))*smoothstep(-.30*uH, -.02*uH, q.y); p += uVd[i]*w; }
+    for(int i=0;i<3;i++){ vec2 q = r - uV[i].xy; float w = exp(-q.x*q.x/max(uV[i].z*uV[i].z, .0001))*smoothstep(-.30*uH, -.02*uH, q.y); p += uVd[i]*w; }
     if(uStaart > 0.){ float t = clamp((.24 - r.x)/.24, 0., 1.); p.y += sin(uStaartF + r.x*9.)*uStaart*t; }
     p = dr(p, uHeup, -uBuk*smoothstep(uHeup.x - .1, uHeup.x + .42, r.x));
     vec2 mid = vec2(.5, uH*.62); p = dr(p, mid, uRomp); p.x = mid.x + (p.x - mid.x)*(1. + uRek); p.y = uH - (uH - p.y)*(1. - uZak - uRek*.45); p.x = .5 + (p.x - .5)*(1. + uZak*.4);
@@ -48,11 +48,11 @@ const LEEF = (() => {
   precision highp float; in vec2 vT; out vec4 uit; uniform sampler2D uT; uniform float uH, uDicht; uniform vec3 uOog;
   void main(){
     vec4 c = texture(uT, vT); vec2 p = vec2(vT.x, vT.y*uH);
-    if(uOog.z > 0. && uDicht > .01){ vec2 q = (p - uOog.xy)/(uOog.z*vec2(1.35, 1.2)); float rand = 1. - smoothstep(.62, 1.03, length(q)), lijn = mix(-1.15, .30, uDicht) + .28*(1. - q.x*q.x)*uDicht;
+    if(uOog.z > 0. && uDicht > .01){ vec2 q = (p - uOog.xy)/(max(uOog.z, .0001)*vec2(1.35, 1.2)); float rand = 1. - smoothstep(.62, 1.03, length(q)), lijn = mix(-1.15, .30, uDicht) + .28*(1. - q.x*q.x)*uDicht;
       if(rand > 0.){ vec2 v = vec2(p.x + uOog.z*.1*q.x, uOog.y - uOog.z*(1.55 + .35*(q.y + 1.))); vec4 lid = texture(uT, vec2(v.x, v.y/uH), 1.); float wimper = 1. - smoothstep(.0, .2, abs(q.y - lijn)); lid.rgb *= .94 - .55*wimper; c = mix(c, lid, rand*max(1. - smoothstep(lijn, lijn + .14, q.y), smoothstep(.82, .98, uDicht))); } }
     uit = c; }`;
 
-  let cv, gl, pr, U = {}, mis = false, kwijt = 0; const tex = new Map();
+  let cv, gl, pr, U = {}, mis = false, kwijt = 0, kx2 = null; const tex = new Map(), stuk = new Set();
   function kan(){
     if(mis || /[?&]stil\b/.test(location.search)) return false; if(gl) return !gl.isContextLost();
     try{
@@ -69,7 +69,7 @@ const LEEF = (() => {
   }
   // Laad een foto op de videokaart. o.klaar is waar zodra hij getekend kan worden.
   function laad(src){
-    if(!kan()) return null; if(tex.has(src)) return tex.get(src);
+    if(!kan() || stuk.has(src)) return null; if(tex.has(src)) return tex.get(src);
     const o = {src, klaar:false}; tex.set(src, o);
     o.wacht = new Promise((ja, nee) => { const i = new Image(); i.onload = () => ja(i); i.onerror = nee; i.src = src; }).then(im => {
       if(!kan() || tex.get(src) !== o) return null;
@@ -80,12 +80,17 @@ const LEEF = (() => {
       const op = f.op ? .8 : 1; o.kop = f.o ? [...bij(s.k), s.k[2]*op, s.k[3]*h*(f.op ? .62 : 1)] : [0,0,0,0]; o.nek = f.o ? bij([s.nek[0], s.nek[1]*(f.lig ? 1.7 : 1)]) : [0,0];
       o.oor = [0,1].map(i => { const q = s.oor[i]; if(!q || !f.o) return [0,0,0,0]; const k = f.op ? .66 : 1; return [e[0]+q[0]*(f.op?1:1), (e[1]+q[1]*k)*h, e[0]+q[2], (e[1]+q[3]*k)*h]; });
       o.v = s.v.map(q => [q[0], q[1]*h, q[2]]); o.heup = [s.heup[0], s.heup[1]*h]; o.staart = s.staart && !f.op; o.vast = !!(f.op || f.lig || f.slaap); o.klaar = true; return o;
-    }).catch(() => { tex.delete(src); return null; });
+    }).catch(() => { tex.delete(src); stuk.add(src); return null; });
     return o;
+  }
+  // Staat er echt een dier op het tekenvel? Sommige videokaarten geven een leeg beeld zonder foutmelding.
+  function zichtbaar(sy, vw, vh){
+    if(!kx2){ const c = document.createElement('canvas'); c.width = c.height = 16; kx2 = c.getContext('2d', {willReadFrequently:true}); }
+    kx2.clearRect(0, 0, 16, 16); kx2.drawImage(cv, 0, sy, vw, vh, 0, 0, 16, 16); const d = kx2.getImageData(0, 0, 16, 16).data; let n = 0; for(let i=3; i<d.length; i+=4) if(d[i] > 40) n++; return n > 4;
   }
   // Teken een dier met houding st, bre = breedte van het dier in beeldpunten. Geeft het stuk van het tekenvel terug om te kopiëren.
   function schilder(o, st, bre){
-    if(!o || !o.klaar || !kan()) return null;
+    if(!o || !o.klaar || stuk.has(o.src) || !kan()) return null;
     const vw = Math.max(8, Math.min(1500, Math.round(bre*(RUIM.x1 - RUIM.x0)))), k = vw/(RUIM.x1 - RUIM.x0), vh = Math.round(k*(o.h + RUIM.y1 - RUIM.y0));
     if(cv.width < vw || cv.height < vh){ cv.width = Math.max(cv.width, vw); cv.height = Math.max(cv.height, vh); }
     gl.viewport(0, 0, vw, vh); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, vw, vh); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(pr); gl.bindTexture(gl.TEXTURE_2D, o.t);
@@ -94,9 +99,11 @@ const LEEF = (() => {
     f('uStaart', o.staart ? .016 + st.staart : 0); f('uStaartF', st.staartF); gl.uniform2fv(U.uNeus, o.neus); gl.uniform2f(U.uNeusD, st.neusX, st.neusY); gl.uniform2fv(U.uNek, o.nek); gl.uniform2f(U.uKijk, st.kx, st.ky); gl.uniform2fv(U.uHeup, o.heup); gl.uniform2f(U.uTil, 0, st.til);
     gl.uniform4fv(U.uKop, o.kop); f('uKopH', st.kop); gl.uniform4fv(U.uOor, o.oor.flat()); gl.uniform1fv(U.uOorH, st.oor); gl.uniform3fv(U.uV, o.v.flat()); gl.uniform2fv(U.uVd, st.v.map(x => x*v)); gl.uniform3fv(U.uOog, o.oog); f('uDicht', st.dicht);
     gl.drawElements(gl.TRIANGLES, NX*NY*6, gl.UNSIGNED_SHORT, 0); gl.disable(gl.SCISSOR_TEST);
+    // eerst bij elke foto controleren, daarna af en toe: is het beeld leeg, dan voortaan de gewone foto
+    if(!(o.beurt = ((o.beurt || 0) + 1) % 60) || !o.goed){ if(gl.isContextLost()) return null; o.goed = zichtbaar(cv.height - vh, vw, vh); if(!o.goed){ stuk.add(o.src); console.warn('leeg beeld, gewone foto:', o.src); return null; } }
     return {cv, sx:0, sy:cv.height - vh, w:vw, h:vh, k};
   }
-  return {kan, laad, schilder, RUIM, geldig:o => tex.get(o.src) === o, test:() => gl.getExtension('WEBGL_lose_context').loseContext()};
+  return {kan, laad, schilder, RUIM, geldig:o => tex.get(o.src) === o, stuk:src => stuk.has(src), test:() => gl.getExtension('WEBGL_lose_context').loseContext()};
 })();
 
 // ---------- één levend lijf ----------
@@ -114,6 +121,8 @@ class Lijf {
   schrik(){ this.vzak -= 1.6; this.oorD = [-.12,-.12]; this.oorT = 2; this.snuf = 0; setTimeout(() => this.snuf = 1.5, 900); }
   // db = afgelegde weg sinds de vorige stap, in breedtes van het dier
   stap(dt, db=0){
+    if(!Number.isFinite(db)) db = 0;
+    if(Object.values(this.st).flat().some(x => !Number.isFinite(x))){ const v = new Lijf(this.soort); v.slaapt = this.slaapt; Object.assign(this, v); }   // nooit een onzichtbaar dier door een kapot getal
     const s = this.st, sl = this.slaapt; this.t += dt; const t = this.t;
     s.adem = Math.sin(t*(sl ? 2 : this.hopt ? 6 : 8))*(sl ? .035 : .016);
     // knipperen: kleine prooidieren doen dat weinig
