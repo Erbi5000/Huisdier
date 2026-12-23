@@ -148,7 +148,7 @@ function parcours(){
     // ver weg: schuift langzaam mee
     const vh = st.y0 + 2, vw = vh*ver.naturalWidth/ver.naturalHeight, vx = -((st.pos*.16) % vw); for(let x=vx; x<W; x+=vw) c.drawImage(ver, x, 0, vw + 1, vh); if(wit){ c.fillStyle = 'rgba(226,234,244,.5)'; c.fillRect(0, 0, W, vh); }
     // vloer in perspectief, strook voor strook
-    const n = tegel.n, C = 1.15; for(let y=st.y0; y<H; y+=2){ const s = sVan(y), sx = ((st.pos - W*.31/s)/T*n % n + n) % n, sy = ((C/s*n) % n + n) % n; c.drawImage(tegel, sx, Math.min(sy, n - 1), W/s/T*n, 1, 0, y, W, 2.6); }
+    const n = tegel.n, C = 1.15; for(let y=st.y0; y<H; y+=2){ const s = sVan(y), sx = ((st.pos - W*.31/s)/T*n % n + n) % n, sy = ((C/s*n) % n + n) % n; const dy = Math.max(1, Math.min(n/4, Math.abs(C/s - C/sVan(y + 2))*n)); c.drawImage(tegel, sx, Math.min(sy, n - dy), W/s/T*n, dy, 0, y, W, 2.6); }
     let g = c.createLinearGradient(0, st.y0 - 4, 0, st.y0 + 46); g.addColorStop(0, buiten ? 'rgba(30,50,15,.45)' : 'rgba(50,34,18,.5)'); g.addColorStop(1, 'rgba(40,30,15,0)'); c.fillStyle = g; c.fillRect(0, st.y0 - 4, W, 50);
     const lijst = [...st.dingen.map(q => ({y:yVan(q.d), q})), {y:yVan(st.d) + .5, ik:1}].sort((a, b) => a.y - b.y);
     for(const l of lijst){ const s = sVan(l.y); if(l.ik){ const w = st.w*s; vloerSchaduw(c, W*.31, l.y - 1, w*.5*(1 - lijf.st.til*.8), .45); tekenDier(sp, src, lijf, W*.31, l.y, w, false); continue; }
