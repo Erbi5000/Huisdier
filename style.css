@@ -346,3 +346,8 @@ table.shop input{width:80px;padding:4px 6px;border-radius:8px;border:2px solid v
   .proefknop{top:111px;min-height:34px;font-size:13px;padding:3px 11px}
 }
 .scene .waas{inset:0;width:100%;height:100%;object-fit:cover;filter:blur(14px) brightness(.8);transform:scale(1.1)}
+.scene .ding{transform:translate(-50%,-95%);filter:none}.scene .dier{transform:translate(-50%,-96%)}
+.scene .dier img,.scene .dier svg{filter:none}
+.scene .ding:not(.hangt)::before,.scene .dier::before{content:'';position:absolute;z-index:-1;left:-4%;right:-6%;bottom:-7%;height:26%;background:radial-gradient(ellipse closest-side,rgba(18,10,2,.62),rgba(18,10,2,.3) 55%,transparent)}
+.scene .ding.hangt img{filter:drop-shadow(0 5px 5px rgba(15,8,0,.4))}
+.scene .nacht{background:radial-gradient(ellipse at 50% 60%,rgba(20,24,80,.16),rgba(10,12,48,.5))}

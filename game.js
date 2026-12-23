@@ -200,10 +200,14 @@ const ISIZE = {hangmat:.9, touw:.5, doos:.9, huisje:1.15, hooi:.8, water:.55, fl
 // Foto-achtergronden (Gemini). Alleen bij het goede verblijf; anders de getekende scène.
 // crop en vloer in % van de foto. unit = breedte van een volwassen dier in % van de foto.
 const FOTO = {
-  konijn: {ok:() => S.verblijf==='buiten', bg:'art/bg_konijn.webp', W:1152, H:864, crop:[30,96,20,96], v:{xlB:46,xrB:82,xlF:46,xrF:83,yb:65,yf:75.5}, unit:13, gaas:[10.5,89.5,46,80.5,'#6b5a45']},
-  cavia:  {ok:() => S.verblijf==='groot', bg:'art/bg_cavia.webp', W:1152, H:864, crop:[18,82,36,100], v:{xlB:24,xrB:76,xlF:20,xrF:80,yb:68,yf:88}, unit:14, gaas:[1,99,64,92,'#ffffff']},
-  hamster:{ok:() => S.verblijf==='bak' && S.bodem==='dik', bg:'art/bg_hamster_kooi.webp', W:756, H:872, crop:[0,100,0,100], v:{xlB:25,xrB:76,xlF:5,xrF:95,yb:63,yf:93}, unit:30, sB:.6},
-  rat:    {ok:() => S.verblijf==='groot', bg:'art/bg_rat.webp', W:1448, H:1086, crop:[17,88,8,88], v:{xlB:28,xrB:74,xlF:26,xrF:78,yb:64.5,yf:70}, unit:19}
+  konijn: {ok:() => S.verblijf==='buiten', bg:'art/in_konijn.webp', W:864, H:1152, crop:[0,100,0,100], v:{xlB:33,xrB:68,xlF:12,xrF:88,yb:58,yf:84}, unit:36, sB:.55,
+    muur:{hooi:[79,57,.62], fles:[21,51,.45], kerst:[50,24,.9]}},
+  cavia:  {ok:() => S.verblijf==='groot', bg:'art/in_cavia.webp', W:864, H:1152, crop:[0,100,0,100], v:{xlB:22,xrB:78,xlF:9,xrF:91,yb:59,yf:90}, unit:34, sB:.6,
+    muur:{hooi:[42,50,.7], fles:[67,50,.52], kerst:[50,27,.9]}},
+  rat:    {ok:() => S.verblijf==='groot', bg:'art/in_rat.webp', W:864, H:1152, crop:[0,100,0,100], v:{xlB:32,xrB:69,xlF:12,xrF:88,yb:68,yf:92}, unit:36, sB:.6,
+    muur:{hangmat:[54,63,.62], touw:[60,49,.7], fles:[72,59,.52], hooi:[29,63,.6], kerst:[50,25,.8]}},
+  hamster:{ok:() => S.verblijf==='bak' && S.bodem==='dik', bg:'art/in_hamster.webp', W:864, H:1152, crop:[0,100,0,100], v:{xlB:33,xrB:70,xlF:10,xrF:90,yb:55,yf:75}, unit:30, sB:.6,
+    muur:{fles:[50,49,.52], hooi:[32,50,.6], kerst:[50,28,.8]}}
 };
 const foto = () => { const f = FOTO[S.soort]; return f && f.ok() ? f : null; };
 function bodemH(){ return isH() ? ({dik:44, dun:12, watten:28})[S.bodem] : 34; }
@@ -234,13 +238,19 @@ function dierImg(soort, kleur, pose){
 }
 const FOTO_SOORTEN = ['konijn','cavia','hamster','rat'];
 const dierFoto = (soort, kleur, pose, cls='') => FOTO_SOORTEN.includes(soort) ? `<img class="${cls}" src="${dierImg(soort,kleur,pose)}" alt="" draggable="false">` : svgDier(soort, SOORTEN[soort].kleuren[kleur], pose==='lig'?'zit':pose);
+// Dieren niet precies op dezelfde plek: anders zie je er maar een.
+function uitElkaar(l){
+  for(let i=1;i<l.length;i++){ const a = l[i-1], b = l[i]; if(a.hol || b.hol || Math.abs(a.x-b.x) >= 38) continue;
+    b.x = a.x > 48 ? Math.max(6, a.x-rnd(40,48)) : Math.min(90, a.x+rnd(40,48)); }
+  return l;
+}
 function plekken(){
   const slaapt = isH() && S.fase==='dag';
-  return S.dieren.map((d,i) => {
+  return uitElkaar(S.dieren.map((d,i) => {
     if(slaapt) return {x: 8, d: .3, pose:'slaap', flip:false, hol:true, verstopt: heeft('huisje')};
     const p = posities && posities[i];
-    return p && !p.hol ? p : {x: rnd(10,85), d: rnd(.3,1), pose:'zit', flip: kans(.5)};
-  });
+    return p && !p.hol ? p : {x: rnd(10,85), d: foto() ? rnd(.55,1) : rnd(.3,1), pose:'zit', flip: kans(.5)};
+  }));
 }
 function beweeg(){
   if(!S || !S.dieren.length || !$('#dlg').hidden || document.hidden) return;
@@ -248,10 +258,11 @@ function beweeg(){
   posities = (posities || plekken()).map(p => {
     if(kans(.45)) return p;
     const r = Math.random(), pose = r < .3 ? 'eet' : (r < .4 && S.soort==='konijn') ? 'lig' : 'zit';
-    const x = clamp(p.x + rnd(-30,30), 4, 92), d = rnd(.2,1);
+    const x = clamp(p.x + rnd(-30,30), 4, 92), d = foto() ? rnd(.55,1) : rnd(.2,1);
     if(isH() && heeft('wiel') && S.fase==='avond' && kans(.3)) return {x: POS.wiel[0], d: .02, pose:'zit', flip:false, wiel:true};
     return {x, d, pose, flip: x < p.x};
   });
+  posities = uitElkaar(posities);
   renderDieren(true);
 }
 setInterval(beweeg, 3500);
@@ -299,8 +310,8 @@ function render(){
     if((id==='water'||id==='fles') && S.waterDag!==S.dag) extra = `<span class="oud">${S.bevroren?'ijs!':'oud'}</span>`;
     const ps = POS[id];
     let q = ps[2] ? (f ? plaats(ps[0], 0, f) : {l:ps[0], t:ps[1], s:1}) : plaats(ps[0], ps[1], f);
-    if(ps[2] && f){ q.t -= u*0.35; }
-    laag += `<div class="ding" data-i="${id}" style="left:${q.l}%;top:${q.t}%;width:${u*ISIZE[id]*q.s}%;z-index:${Math.round(q.t*10)}">${itemPic(id)}${extra}</div>`;
+    if(ps[2] && f){ const m = f.muur && f.muur[id]; if(m){ q = fotoPct(m[0], m[1], f); q.s = m[2]; } else q.t -= u*0.35; }
+    laag += `<div class="ding ${ps[2]?'hangt':''}" data-i="${id}" style="left:${q.l}%;top:${q.t}%;width:${u*ISIZE[id]*q.s}%;z-index:${Math.round(q.t*10)}">${itemPic(id)}${extra}</div>`;
   }
   if(S.t.eten && S.t.eten.length){ const q = plaats(POS.voerbak[0]+6, .95, f); laag += `<div class="ding" style="left:${q.l}%;top:${q.t}%;width:${u*.4}%;z-index:${Math.round(q.t*10)+1}"><img src="art/e_${S.t.eten[S.t.eten.length-1]}.webp" alt=""></div>`; }
   laag += `<div id="dierLaag"></div>`;
@@ -308,7 +319,7 @@ function render(){
     h += laag;
     if(f.gaas){ const [x0,x1,y0,y1,kl] = f.gaas, a = fotoPct(x0,y0,f), z = fotoPct(x1,y1,f); h += `<div class="gaas" style="left:${a.l}%;top:${a.t}%;width:${z.l-a.l}%;height:${z.t-a.t}%;--kl:${kl}"></div>`; }
   } else h += laag + `</div>`;
-  if(isH() && S.fase==='dag' && heeft('huisje')){ const q = plaats(POS.huisje[0], POS.huisje[1], f); h += `<span class="zzz" style="left:${q.l}%;top:${q.t - eenheid()*.9}%;z-index:2060">z z z</span>`; }
+  if(isH() && S.fase==='dag' && heeft('huisje')){ const q = plaats(POS.huisje[0], POS.huisje[1], f); h += `<span class="zzz" style="left:${q.l}%;top:${q.t - eenheid()*.6}%;z-index:2060">z z z</span>`; }
   h += '</div>';
   if(nacht) h += `<div class="nacht"></div>`;
   h += `<div class="rand"></div>`;
@@ -328,7 +339,7 @@ function hint(){
   const z = Object.keys(S.ziek).filter(k=>!S.ziek[k].beh);
   if(z.length) return `${n}: ${ZIEKTES[z[0]].teken} Tik op 🔍 of 🩺.`;
   if(isH()){
-    if(S.fase==='dag') return `${n} slaapt ${foto()?'diep in zijn tunnel (kijk door het glas!)':heeft('huisje')?'in zijn huisje':''}. Laat hem lekker slapen. 's Avonds wordt hij wakker.`;
+    if(S.fase==='dag') return `${n} slaapt ${heeft('huisje')?'in zijn huisje':'in een hoekje'}. Laat hem lekker slapen. 's Avonds wordt hij wakker.`;
     if(!S.t.korrels) return `${n} is wakker en heeft honger. Tijd voor korrels!`;
     if(S.waterDag!==S.dag) return 'Het water is van gisteren. Even verversen?';
     if(S.voorraad>=3) return 'Hmm, wat ruikt er zo? Kijk eens in de voorraad (🧹).';
@@ -360,7 +371,7 @@ function fitScene(){
   const asp = f ? (f.crop[3]-f.crop[2])*f.H / ((f.crop[1]-f.crop[0])*f.W) : clamp(r.height/r.width, .62, .92);
   let w = clamp(r.height/asp, r.width, r.width*1.1), hgt = w*asp;  // hooguit 10% van de zijkanten kwijt
   const vy = f ? ((f.v.yb+f.v.yf)/2 - f.crop[2])/(f.crop[3]-f.crop[2]) : .72;  // midden van de vloer
-  let top = clamp(r.height*.62 - vy*hgt, r.height - hgt, 0);
+  let top = clamp(r.height*.7 - vy*hgt, r.height - hgt, 0);
   v.style.width = w+'px'; v.style.height = hgt+'px'; v.style.left = (r.width-w)/2+'px'; v.style.top = top+'px';
 }
 let rsT; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(()=>S && render(), 120); });
