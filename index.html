@@ -23,11 +23,12 @@
     <img class="blad l" src="art/u_blad.webp" alt=""><img class="blad r" src="art/u_blad.webp" alt="">
     <h1 class="bord"><span>Mijn Huisdier</span></h1>
     <p class="sub" id="startTekst"></p>
+    <p class="kaart starttip" id="startTip" hidden></p>
     <div id="gLijst"></div>
     <div id="soorten"></div>
     <button class="btn big" id="bNieuw">Kies je huisdier</button>
     <button class="btn ghost erbij" id="bTweede" hidden>Nog een huisdier erbij</button>
-    <div class="voet"><button class="fsbtn" data-fs>Volledig scherm</button></div>
+    <div class="voet"><button class="fsbtn" id="bMee">Huisdier meenemen</button><button class="fsbtn" data-fs>Volledig scherm</button></div>
   </div>
 </section>
 
@@ -63,10 +64,15 @@
 <script src="data.js"></script>
 <script src="dieren.js"></script>
 <script src="beeld.js"></script>
+<script src="levend.js"></script>
+<script src="seizoen.js"></script>
 <script src="game.js"></script>
 <script src="doe.js"></script>
+<script src="gedrag.js"></script>
+<script src="spel.js"></script>
 <script src="proef.js"></script>
 <script src="ui.js"></script>
+<script src="bewaar.js"></script>
 <script>
 if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 </script>

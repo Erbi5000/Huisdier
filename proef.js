@@ -14,7 +14,7 @@ function takenNu(){
   if(S.soort==='cavia') l.push(['vitc', true, !!(t.eten && t.eten.length)]);
   const vuil = S.plas > 0 || S.schoon < 70;
   l.push(['schoon', vuil || !!t.plas, !vuil || !!t.plas]);
-  l.push(['aandacht', true, !!(t.wennen || t.extra || t.kijk)]);
+  l.push(['aandacht', true, !!(t.wennen || t.extra || t.kijk || t.truc)]);
   return l;
 }
 function proefBij(){
@@ -112,6 +112,7 @@ const MOMENT = [
   ['aai','Even aaien','Eerst moeten ze je kennen', () => S.tam >= 35, 'zit'],
   ['vertrouw','Ze vertrouwen je','Dit duurt weken', () => S.tam >= 70, 'zit'],
   ['los','Op ontdekkingstocht','Iets extra\'s, buiten de gewone verzorging', () => S.stats.extra > 0, 'zit'],
+  ['truc','Het eerste trucje','Oefen elke dag een klein beetje', () => Object.values(S.truc||{}).some(n => n >= 3), 'zit'],
   ['weeg','Op de weegschaal','Hoe zwaar zijn ze?', () => S.stats.weeg > 0, 'zit'],
   ['schoon','Grote schoonmaak','Eens per week', () => S.stats.schoon > 0, 'zit'],
   ['groot','Helemaal volwassen','Goed eten en wachten', () => gemG() >= D.volw*.92, 'zit'],

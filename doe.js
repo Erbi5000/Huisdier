@@ -18,6 +18,13 @@ function klank(soort){
     if(soort==='schrob') ruis('bandpass', 1500, 2300, .13, .07, .8);
     if(soort==='pluk') toon(300, 0, .09, .10, 'triangle', 170);
     if(soort==='hap') { ruis('lowpass', 1800, 380, .11, .24); toon(190, 0, .11, .13, 'triangle', 85); }
+    if(soort==='wiek') for(let i=0;i<4;i++) toon(900, i*.24, .19, .07, 'triangle', 2100);
+    if(soort==='piep') { toon(2300, 0, .07, .035, 'sine', 3000); toon(2500, .11, .06, .03, 'sine', 2900); }
+    if(soort==='stamp') { toon(130, 0, .12, .3, 'sine', 55); toon(120, .3, .12, .2, 'sine', 50); }
+    if(soort==='spring') toon(260, 0, .16, .07, 'sine', 620);
+    if(soort==='aai') ruis('lowpass', 700, 420, .3, .05);
+    if(soort==='klik') { toon(2600, 0, .018, .22, 'square', 1500); toon(1900, .07, .018, .16, 'square', 1200); }
+    if(soort==='fout') { toon(240, 0, .16, .1, 'triangle', 170); toon(180, .14, .2, .1, 'triangle', 120); }
     if(soort==='ster') [659, 880, 1175].forEach((f,i) => toon(f, i*.09, .3, .06));
   }catch(e){}
 }
@@ -126,15 +133,15 @@ function doeOpruimen(klaar){
 // Iets lekkers uit je hand: beweeg rustig vlak bij een dier. Te wild: dan schrikt het.
 function doeUitHand({img, klaar}){
   if(!kanDoen() || !document.querySelector('#scene .dier')) return klaar(true);
-  let zin = 0, wild = 0, weg = 0;
+  let zin = 0, wild = 0, weg = 0; handLos();
   const dichtsbij = d => { let b = null; document.querySelectorAll('#scene .dier').forEach(e => { const m = midden(d, e); m.a = Math.hypot(d.x-m.x, d.y-m.y); if(!b || m.a < b.a) b = m; }); return b; };
   doeStart({tool:`<img class="hand" src="art/ic_hand.webp" alt=""><img class="hapje" src="${img}" alt="">`, klas:'uithand', stop:'Stoppen', tekst:`Hou je hand stil vlak bij ${wie()}`,
     beweeg:(d, v) => { d.v = Math.max(d.v||0, v); },
     tik:d => {
       const g = dichtsbij(d); if(!g) return; const v = d.v||0; d.v = 0; if(Date.now() < weg) return;
-      wild = wild*.86 + v*.14;
+      wild = wild*.86 + v*.14; handKijk(d.x+d.box.left, d.y+d.box.top, zin, g.el);
       const dicht = Math.max(g.w*.7, 70);
-      if(wild > 22 && g.a < dicht*2){ wild = 0; zin = Math.max(0, zin-.35); weg = Date.now()+1200; S.stress = clamp(S.stress+1,0,100); g.el.classList.add('schrikt'); setTimeout(() => g.el.classList.remove('schrikt'), 700); doeVul(d, zin); return doeZeg(d, 'Oei, te snel. Ze schrikken. Rustig!'); }
+      if(wild > 22 && g.a < dicht*2){ wild = 0; zin = Math.max(0, zin-.35); weg = Date.now()+1200; S.stress = clamp(S.stress+1,0,100); { const b = BEEST.l[+g.el.dataset.d]; if(b){ b.kwam = 0; vlucht(b); } } doeVul(d, zin); return doeZeg(d, 'Oei, te snel. Ze schrikken. Rustig!'); }
       if(g.a > dicht*1.4){ zin = Math.max(0, zin-.006); doeZeg(d, 'Iets dichterbij, maar rustig'); }
       else if(v < 2.5){ zin += S.tam < 25 ? .010 : .018; doeZeg(d, zin < .4 ? 'Stil houden… ze snuffelen' : zin < .8 ? 'Ze komen dichterbij!' : 'Bijna…'); }
       else doeZeg(d, 'Stiller houden');

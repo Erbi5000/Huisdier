@@ -44,19 +44,19 @@ function renderMeters(){
 // ---------- de vier knoppen ----------
 const GROEP = {
   voeren:{naam:'Voeren', acts:['hooi','eten','korrels','water']},
-  aandacht:{naam:'Aandacht', ic:'ic_hand', acts:['wennen','extra']},
+  aandacht:{naam:'Aandacht', ic:'ic_hand', acts:['wennen','truc','extra']},
   schoon:{naam:'Schoonmaken', ic:'ic_spons', acts:['schoon']},
   checken:{naam:'Checken', ic:'u_loep', acts:['kijk','vet']}
 };
 const groepIc = g => g==='voeren' ? (korrelDier() ? 'i_voerbak' : 'i_hooi') : GROEP[g].ic;
 const WAT = {
   hooi:'Vers hooi, onbeperkt.', eten:'Groente en blaadjes, soms iets lekkers.', korrels:'Een afgemeten schepje voer.', water:'Elke dag vers water.',
-  wennen:'Rustig aan elkaar wennen.', extra:'', schoon:'Plasplekken weg of een grote schoonmaak.', kijk:'Goed kijken: ogen, tanden, vacht, nagels. En wegen.', vet:'Voor als er iets niet klopt.'
+  wennen:'Rustig aan elkaar wennen.', truc:'Oefenen met een klikker en iets lekkers.', extra:'', schoon:'Plasplekken weg of een grote schoonmaak.', kijk:'Goed kijken: ogen, tanden, vacht, nagels. En wegen.', vet:'Voor als er iets niet klopt.'
 };
 function actsVan(g){
-  return GROEP[g].acts.map(id => ACTS.find(a => a[0]===id)).filter(Boolean).map(([id,naam,ic]) => id==='extra' ? (isH() ? [id,'Verstoppen','🔎'] : [id,'Loslopen','🏃']) : [id,naam,ic]);
+  return GROEP[g].acts.map(id => ACTS.find(a => a[0]===id)).filter(Boolean).map(([id,naam,ic]) => id==='extra' ? (isH() ? [id,'Rennen','🏃'] : [id,'Loslopen','🏃']) : [id,naam,ic]);
 }
-const gedaan = () => ({hooi:S.t.hooi, eten:S.t.eten&&S.t.eten.length, korrels:S.t.korrels, water:S.waterDag===S.dag, schoon:S.t.plas, wennen:S.t.wennen, extra:S.t.extra, kijk:S.t.kijk});
+const gedaan = () => ({hooi:S.t.hooi, eten:S.t.eten&&S.t.eten.length, korrels:S.t.korrels, water:S.waterDag===S.dag, schoon:S.t.plas, wennen:S.t.wennen, extra:S.t.extra, truc:S.t.truc, kijk:S.t.kijk});
 function nodig(){
   const n = {}, slaapt = isH() && S.fase==='dag';
   if(S.waterDag!==S.dag || S.bevroren) n.water = n.voeren = 1;
@@ -75,7 +75,7 @@ function renderActs(){
 }
 function openGroep(g){
   const l = actsVan(g), d = gedaan(), n = nodig(); if(l.length===1) return actie(l[0][0]);
-  dlg(`<h2 class="gt g-${g}">${plaatje(groepIc(g))}${GROEP[g].naam}</h2><div class="choices">${l.map(([id,naam,ic]) => `<button class="choice act ${d[id]?'done':''} ${n[id]?'nodig':''}" data-a="${id}">${ACT_IC[id] ? plaatje(ACT_IC[id]) : `<div class="em">${ic}</div>`}<div><b>${naam}</b><span>${WAT[id] || (isH() ? 'Zaadjes verstoppen om te zoeken.' : 'Elke dag een uur vrij rondlopen.')}</span></div></button>`).join('')}</div>
+  dlg(`<h2 class="gt g-${g}">${plaatje(groepIc(g))}${GROEP[g].naam}</h2><div class="choices">${l.map(([id,naam,ic]) => `<button class="choice act ${d[id]?'done':''} ${n[id]?'nodig':''}" data-a="${id}">${ACT_IC[id] ? plaatje(ACT_IC[id]) : `<div class="em">${ic}</div>`}<div><b>${naam}</b><span>${WAT[id] || (isH() ? 'Een speelronde langs goed en fout eten.' : 'Een speelronde langs goed en fout eten.')}</span></div></button>`).join('')}</div>
     <div class="row"><button class="btn ghost" onclick="sluit()">Terug</button></div>`, {onclick: e => { const b = e.target.closest('.act'); if(b) actie(b.dataset.a); }});
 }
 $('#acts').addEventListener('click', e => { const b = e.target.closest('.groep'); if(b) openGroep(b.dataset.g); });
@@ -116,6 +116,7 @@ function initStart(){
   $('#bNieuw').onclick = () => stapSoort(vrij, false);
   $('#bTweede').hidden = !lijst.length || !vrij.length;
   $('#bTweede').onclick = () => stapSoort(vrij, true);
+  heldLeven(lijst[0]);
 }
 
 $('#bProef').onclick = () => proef();
