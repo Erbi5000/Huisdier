@@ -1,5 +1,5 @@
 // Bij elke update CACHE ophogen.
-const CACHE = 'huisdier-v13';
+const CACHE = 'huisdier-v14';
 const FILES = ['./','index.html','style.css','iconen.js','data.js','dieren.js','beeld.js','levend.js','seizoen.js','game.js','doe.js','gedrag.js','spel.js','proef.js','ui.js','bewaar.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
   'art/bg_vet.webp',
   'art/in_cavia_kerst.webp',
@@ -83,7 +83,7 @@ const FILES = ['./','index.html','style.css','iconen.js','data.js','dieren.js','
   'art/u_pincet.webp',
   'art/u_tas.webp'
 ];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache:'reload'})))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('huisdier-') && k!==CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   if(e.request.method!=='GET') return;
